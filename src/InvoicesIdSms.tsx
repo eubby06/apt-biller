@@ -2,7 +2,26 @@ import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useInvoicesById } from "./useInvoices";
 import { useTenantsById } from "./useTenants";
+import { useSettings } from "./useSettings";
 import Button from "./Button";
+import { formatCurrency } from "./FormatCurrency";
+import type { Settings } from "./types";
+
+type InternetPlan = "low_speed" | "high_speed";
+
+const PLAN_RATE_KEYS: Record<InternetPlan, keyof Settings> = {
+  low_speed: "internet_lowspeed_rate",
+  high_speed: "internet_highspeed_rate",
+};
+
+function getTenantInternetRate(
+  settings: Settings,
+  plan?: string | null,
+): number {
+  if (!plan || !(plan in PLAN_RATE_KEYS)) return 0;
+  const key = PLAN_RATE_KEYS[plan as InternetPlan];
+  return settings[key] ?? 0;
+}
 
 const App: React.FC = () => {
   const { tenantId, invoiceId } = useParams<{
@@ -24,6 +43,13 @@ const App: React.FC = () => {
     error: invoiceError,
   } = useInvoicesById(Number(invoiceId));
 
+  const {
+    data: settings,
+    isLoading: isSettingsLoading,
+    isError: isSettingsError,
+    error: settingsError,
+  } = useSettings();
+
   const navigate = useNavigate();
 
   if (isInvoiceLoading) return <div>Loading...</div>;
@@ -33,6 +59,10 @@ const App: React.FC = () => {
   if (isTenantLoading) return <div>Loading...</div>;
   if (isTenantError) return <div>Error: {tenantError.message}</div>;
   if (!tenant) return <div>Tenant not found.</div>;
+
+  if (isSettingsLoading) return <div>Loading...</div>;
+  if (isSettingsError) return <div>Error: {settingsError.message}</div>;
+  if (!settings) return <div>Settings not found.</div>;
 
   return (
     <>
@@ -53,10 +83,12 @@ const App: React.FC = () => {
 
       <div className="w-full mx-auto p-6 bg-white border border-slate-200 rounded-xl shadow-sm">
         Hi {tenant.name}, mao ni ang bills for this month:{" "}
-        {invoice.electricity_amount}(
+        {formatCurrency(invoice.electricity_amount)}(
         {invoice.curr_reading - invoice.prev_reading}kwh),{" "}
-        {invoice.water_amount}(water), 6000(rent), 500(net) and total is{" "}
-        {invoice.total}. Thanks.
+        {formatCurrency(invoice.water_amount)}(water),{" "}
+        {formatCurrency(tenant.rent_amount)}(rent),{" "}
+        {formatCurrency(getTenantInternetRate(settings, tenant.internet_plan))}
+        (net) and total is {formatCurrency(invoice.total)}. Thanks.
       </div>
     </>
   );

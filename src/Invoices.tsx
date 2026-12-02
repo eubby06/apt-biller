@@ -111,7 +111,7 @@ const App: React.FC = () => {
                       onClick={() => editInvoice(invoice.id)}
                       className="text-sm font-semibold text-indigo-600 hover:text-indigo-900 transition-colors"
                     >
-                      Generate
+                      SMS
                     </button>
                     <button
                       onClick={() => {

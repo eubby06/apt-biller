@@ -2,14 +2,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "./api";
 import type { TenantFormData, Tenant } from "./types";
 
-export function useTenants() {
+export function useTenants({ params }: { params?: { status?: string } } = {}) {
   return useQuery({
     // 1. The unique cache key for this specific API data
-    queryKey: ["tenants"],
+    queryKey: ["tenants", params?.status],
 
     // 2. The network request function (returns a Promise)
     queryFn: async () => {
-      const response = await api.get("/tenants");
+      const response = await api.get("/tenants", { params: params });
       return response.data.data;
     },
 

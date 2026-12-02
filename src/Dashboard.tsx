@@ -1,6 +1,8 @@
 import React from "react";
 import { useInvoicesByStatus } from "./useInvoices";
+import { useTenants } from "./useTenants";
 import InvoiceWidget from "./InvoiceWidget";
+import TenantWidget from "./TenantWidget";
 
 const App: React.FC = () => {
   const {
@@ -8,13 +10,13 @@ const App: React.FC = () => {
     isLoading: isPaidLoading,
     isError: isPaidError,
     error: paidError,
-  } = useInvoicesByStatus({ params: { status: "unpaid" } });
+  } = useInvoicesByStatus({ params: { status: "paid" } });
   const {
     data: dueSoonInvoices,
     isLoading: isDueSoonLoading,
     isError: isDueSoonError,
     error: dueSoonError,
-  } = useInvoicesByStatus({ params: { status: "unpaid" } });
+  } = useTenants({ params: { status: "due_soon" } });
   const {
     data: unpaidInvoices,
     isLoading: isUnpaidLoading,
@@ -38,10 +40,10 @@ const App: React.FC = () => {
           color="green"
           invoices={paidInvoices ?? []}
         />
-        <InvoiceWidget
+        <TenantWidget
           title="Due Soon"
           color="orange"
-          invoices={dueSoonInvoices ?? []}
+          tenants={dueSoonInvoices ?? []}
         />
         <InvoiceWidget
           title="Waiting for Payment"

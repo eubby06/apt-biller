@@ -24,8 +24,7 @@ export function formatMonthDay(moveInDate: string) {
   const day = validationDate.getDate();
 
   const today = new Date();
-  const month =
-    today.getMonth() == 11 && day > today.getDay() ? 0 : today.getMonth() + 1;
+  const month = today.getMonth();
 
   const months = [
     "January",

@@ -75,7 +75,12 @@ export function useInvoicesUpdate() {
       await api.put(`/invoices/${invoice.id}`, invoice);
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["invoicesByTenant"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["invoicesByTenant"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["invoicesId"],
+      });
     },
   });
 }
@@ -86,7 +91,7 @@ export function useInvoicesByStatus({
   params: { status: string };
 }) {
   return useQuery({
-    queryKey: ["unpaidInvoices"],
+    queryKey: ["statusInvoices", params.status],
     queryFn: async (): Promise<Invoice[]> => {
       const response = await api.get("/invoices", {
         params: params,

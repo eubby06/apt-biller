@@ -1,5 +1,7 @@
 import type { Invoice } from "./types";
 import { useNavigate } from "react-router-dom";
+import FormatTimestamp from "./FormatTimestamp";
+import { formatCurrency } from "./FormatCurrency";
 
 interface InvoiceWidgetProps {
   invoices: Invoice[];
@@ -25,16 +27,22 @@ export default function InvoiceWidget({
         <table className={tableStyle}>
           <thead>
             <tr>
+              <th>Invoice #</th>
               <th>Tenant</th>
-              <th>Amount Due</th>
+              <th>Amount</th>
+              <th>Date Due</th>
               <th>Action</th>
             </tr>
           </thead>
           <tbody>
             {invoices.map((invoice: Invoice) => (
               <tr key={invoice.id}>
+                <td>{invoice.id}</td>
                 <td>{invoice.tenant?.name}</td>
-                <td>{invoice.total}</td>
+                <td>{formatCurrency(invoice.total)}</td>
+                <td>
+                  <FormatTimestamp timestamp={invoice.curr_date} />
+                </td>
                 <td>
                   <button
                     onClick={() => {

@@ -24,9 +24,9 @@ function getTenantInternetRate(
 }
 
 const App: React.FC = () => {
-  const { tenantId, invoiceId } = useParams<{
+  const { tenantId, invoiceNumber = "" } = useParams<{
     tenantId: string;
-    invoiceId: string;
+    invoiceNumber: string;
   }>();
 
   const {
@@ -41,7 +41,7 @@ const App: React.FC = () => {
     isLoading: isInvoiceLoading,
     isError: isInvoiceError,
     error: invoiceError,
-  } = useInvoicesById(Number(invoiceId));
+  } = useInvoicesById(invoiceNumber);
 
   const {
     data: settings,
@@ -87,6 +87,9 @@ const App: React.FC = () => {
         {invoice.curr_reading - invoice.prev_reading}kwh),{" "}
         {formatCurrency(invoice.water_amount)}(water),{" "}
         {formatCurrency(tenant.rent_amount)}(rent),{" "}
+        {invoice.parking_amount
+          ? formatCurrency(invoice.parking_amount) + "(parking), "
+          : ""}
         {formatCurrency(getTenantInternetRate(settings, tenant.internet_plan))}
         (net) and total is {formatCurrency(invoice.total)}. Thanks.
       </div>

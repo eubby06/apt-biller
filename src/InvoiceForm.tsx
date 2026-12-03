@@ -39,6 +39,7 @@ export default function InvoiceForm({
     initialData?.prev_reading ??
     (lastInvoice ? String(lastInvoice.curr_reading) : "");
   const invoiceId = initialData?.id ?? null;
+  const invoiceNumber = initialData?.invoice_number ?? "";
   const [stateTenantId, setStateTenantId] = useState(tenantId);
   const [status, setStatus] = useState("unpaid");
   const [prevDate, setPrevDate] = useState(prevDateInput);
@@ -52,6 +53,7 @@ export default function InvoiceForm({
     e.preventDefault();
     onSubmit({
       id: Number(invoiceId),
+      invoice_number: invoiceNumber,
       tenant_id: Number(stateTenantId),
       prev_date: prevDate,
       prev_reading: Number(prevReading),

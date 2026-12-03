@@ -28,23 +28,21 @@ export default function TenantWidget({
             <tr>
               <th>Tenant</th>
               <th>Due Date</th>
-              <th>Action</th>
             </tr>
           </thead>
           <tbody>
             {tenants.map((tenant: Tenant) => (
               <tr key={tenant.id}>
-                <td>{tenant.name}</td>
-                <td>{formatMonthDay(tenant.move_in_date)}</td>
                 <td>
-                  <button
+                  <a
+                    className="cursor-pointer"
                     onClick={() => {
                       navigation(`/tenants/${tenant.id}/invoices`);
                     }}
-                  >
-                    view
-                  </button>
+                  ></a>
+                  {tenant.name}
                 </td>
+                <td>{formatMonthDay(tenant.move_in_date)}</td>
               </tr>
             ))}
           </tbody>

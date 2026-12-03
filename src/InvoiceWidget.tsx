@@ -30,29 +30,28 @@ export default function InvoiceWidget({
               <th>Invoice #</th>
               <th>Tenant</th>
               <th>Amount</th>
-              <th>Date Due</th>
-              <th>Action</th>
+              <th>Due</th>
             </tr>
           </thead>
           <tbody>
             {invoices.map((invoice: Invoice) => (
               <tr key={invoice.id}>
-                <td>{invoice.id}</td>
+                <td>
+                  <a
+                    className="cursor-pointer"
+                    onClick={() => {
+                      navigation(
+                        `/tenants/${invoice.tenant?.id}/invoices/${invoice.invoice_number}`,
+                      );
+                    }}
+                  >
+                    {invoice.invoice_number}
+                  </a>
+                </td>
                 <td>{invoice.tenant?.name}</td>
                 <td>{formatCurrency(invoice.total)}</td>
                 <td>
                   <FormatTimestamp timestamp={invoice.curr_date} />
-                </td>
-                <td>
-                  <button
-                    onClick={() => {
-                      navigation(
-                        `/tenants/${invoice.tenant?.id}/invoices/${invoice.id}`,
-                      );
-                    }}
-                  >
-                    view
-                  </button>
                 </td>
               </tr>
             ))}

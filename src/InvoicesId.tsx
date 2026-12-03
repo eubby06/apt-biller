@@ -8,14 +8,14 @@ export default function InvoicesId() {
   const navigate = useNavigate();
   const updateInvoice = useInvoicesUpdate();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { invoiceId } = useParams<{ invoiceId: string }>();
+  const { invoiceNumber = "" } = useParams<{ invoiceNumber: string }>();
 
   const {
     data: invoice,
     isLoading,
     isError,
     error,
-  } = useInvoicesById(Number(invoiceId));
+  } = useInvoicesById(invoiceNumber);
 
   if (isLoading) return <div>Loading invoice...</div>;
   if (isError)
@@ -24,6 +24,7 @@ export default function InvoicesId() {
 
   const initialData: InvoiceFormData = {
     id: invoice.id,
+    invoice_number: invoice.invoice_number,
     tenant_id: invoice.tenant_id,
     prev_date: invoice.prev_date,
     prev_reading: invoice.prev_reading,

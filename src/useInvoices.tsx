@@ -22,21 +22,21 @@ export function useInvoicesByTenantId(id: number) {
   });
 }
 
-export function useInvoicesById(id: number) {
+export function useInvoicesById(invoiceNumber: string) {
   return useQuery({
     // 1. Add the id to the queryKey array so TanStack tracks it uniquely per user
-    queryKey: ["invoicesId", id],
+    queryKey: ["invoicesId", invoiceNumber],
 
     // 2. Pass the id into your Axios URL
     queryFn: async (): Promise<Invoice> => {
-      const response = await api.get(`/invoices/${id}`);
+      const response = await api.get(`/invoices/${invoiceNumber}`);
       return response.data.data;
     },
 
     staleTime: 1000 * 60 * 5, // Cache individual profiles for 5 minutes
 
     // 3. Optional: Prevent the query from running if the id is missing/undefined
-    enabled: !!id,
+    enabled: !!invoiceNumber,
   });
 }
 
@@ -44,8 +44,8 @@ export function useInvoicesRemove() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (invoiceId: number): Promise<void> => {
-      await api.delete(`/invoices/${invoiceId}`);
+    mutationFn: async (invoiceNumber: string): Promise<void> => {
+      await api.delete(`/invoices/${invoiceNumber}`);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["invoicesByTenant"] });
@@ -72,7 +72,7 @@ export function useInvoicesUpdate() {
 
   return useMutation({
     mutationFn: async (invoice: InvoiceFormData): Promise<void> => {
-      await api.put(`/invoices/${invoice.id}`, invoice);
+      await api.put(`/invoices/${invoice.invoice_number}`, invoice);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({

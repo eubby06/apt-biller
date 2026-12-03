@@ -13,17 +13,17 @@ const App: React.FC = () => {
     navigation(`/tenants/${tenantId}/invoices/create`);
   };
 
-  const editInvoice = (invoiceId: number) => {
-    navigation(`/tenants/${tenantId}/invoices/${invoiceId}`);
+  const editInvoice = (invoiceNumber: string) => {
+    navigation(`/tenants/${tenantId}/invoices/${invoiceNumber}`);
   };
 
-  const deleteInvoice = (invoiceId: number) => {
+  const deleteInvoice = (invoiceNumber: string) => {
     const confirmed = window.confirm(
-      `Are you sure you want to delete Invoice #${invoiceId}?`,
+      `Are you sure you want to delete Invoice #${invoiceNumber}?`,
     );
 
     if (confirmed) {
-      removeInvoice.mutate(invoiceId, {
+      removeInvoice.mutate(invoiceNumber, {
         onSuccess: () => {
           navigation(`/tenants/${tenantId}/invoices`);
         },
@@ -60,7 +60,7 @@ const App: React.FC = () => {
             <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <tr>
                 <th scope="col" className="px-6 py-3.5">
-                  ID
+                  Invoice #
                 </th>
                 <th scope="col" className="px-6 py-3.5">
                   Prev Date
@@ -85,11 +85,11 @@ const App: React.FC = () => {
             <tbody className="divide-y divide-slate-100">
               {invoices?.map((invoice: Invoice) => (
                 <tr
-                  key={invoice.id}
+                  key={invoice.invoice_number}
                   className="hover:bg-slate-50/70 transition-colors duration-150 cursor-pointer"
                 >
                   <td className="px-6 py-4 font-semibold text-slate-900">
-                    {invoice.id}
+                    {invoice.invoice_number}
                   </td>
                   <td className="px-6 py-4 font-semibold text-slate-900">
                     <FormatTimestamp timestamp={invoice.prev_date} />
@@ -108,7 +108,7 @@ const App: React.FC = () => {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <button
-                      onClick={() => editInvoice(invoice.id)}
+                      onClick={() => editInvoice(invoice.invoice_number)}
                       className="text-sm font-semibold text-indigo-600 hover:text-indigo-900 transition-colors"
                     >
                       SMS
@@ -116,7 +116,7 @@ const App: React.FC = () => {
                     <button
                       onClick={() => {
                         navigation(
-                          `/tenants/${invoice.tenant?.id}/invoices/${invoice.id}/edit`,
+                          `/tenants/${invoice.tenant?.id}/invoices/${invoice.invoice_number}/edit`,
                         );
                       }}
                       className="px-2 text-sm font-semibold text-indigo-600 hover:text-indigo-900 transition-colors"
@@ -124,7 +124,7 @@ const App: React.FC = () => {
                       Edit
                     </button>
                     <button
-                      onClick={() => deleteInvoice(invoice.id)}
+                      onClick={() => deleteInvoice(invoice.invoice_number)}
                       className="px-2 text-sm font-semibold text-indigo-600 hover:text-indigo-900 transition-colors"
                     >
                       Delete

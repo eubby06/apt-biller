@@ -6,12 +6,14 @@ export interface Tenant {
   total_heads: number;
   rent_amount: number;
   internet_plan: string;
+  has_car: boolean;
 }
 
 export type InvoiceStatus = "pending" | "paid";
 
 export interface Invoice {
   id: number;
+  invoice_number: string;
   tenant_id: number;
   prev_date: string;
   prev_reading: number;
@@ -24,6 +26,7 @@ export interface Invoice {
   water_amount: number;
   rent_amount: number;
   internet_amount: number;
+  parking_amount: number;
   total: number;
   status: InvoiceStatus;
   tenant: Tenant | null;
@@ -31,6 +34,7 @@ export interface Invoice {
 
 export interface InvoiceFormData {
   id?: number;
+  invoice_number?: string;
   tenant_id: number;
   prev_date: string | null;
   prev_reading: number;
@@ -47,6 +51,7 @@ export interface TenantFormData {
   total_heads: number;
   rent_amount: number;
   internet_plan: string;
+  has_car: boolean;
 }
 
 export interface Settings {

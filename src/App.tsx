@@ -63,11 +63,11 @@ const router = createBrowserRouter([
             element: <InvoicesCreate />,
           },
           {
-            path: "tenants/:tenantId/invoices/:invoiceId",
+            path: "tenants/:tenantId/invoices/:invoiceNumber",
             element: <InvoicesIdSms />,
           },
           {
-            path: "tenants/:tenantId/invoices/:invoiceId/edit",
+            path: "tenants/:tenantId/invoices/:invoiceNumber/edit",
             element: <InvoicesId />,
           },
         ],

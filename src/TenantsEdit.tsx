@@ -33,6 +33,7 @@ const App: React.FC = () => {
     total_heads: tenant.total_heads,
     rent_amount: tenant.rent_amount,
     internet_plan: tenant.internet_plan,
+    has_car: tenant.has_car,
   };
 
   const handleSubmit = (payload: TenantFormData) => {

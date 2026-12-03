@@ -57,7 +57,7 @@ const App: React.FC<TenantFormProps> = ({
   const [internetPlan, setInternetPlan] = useState(
     initialData?.internet_plan ?? "low_speed",
   );
-
+  const [hasCar, setHasCar] = useState<boolean>(initialData?.has_car ?? false);
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     onSubmit({
@@ -67,6 +67,7 @@ const App: React.FC<TenantFormProps> = ({
       total_heads: Number(totalHeads),
       rent_amount: Number(rentAmount),
       internet_plan: internetPlan,
+      has_car: hasCar,
     });
   };
 
@@ -180,6 +181,20 @@ const App: React.FC<TenantFormProps> = ({
                 </option>
               ))}
             </select>
+          </div>
+
+          <div>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={hasCar}
+                onChange={(e) => {
+                  setHasCar(e.target.checked);
+                }}
+                className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              />
+              <span>Does this tenant has a car?</span>
+            </label>
           </div>
 
           <Button type="submit" className="w-full" disabled={isSubmitting}>

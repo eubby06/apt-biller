@@ -81,6 +81,9 @@ export function useInvoicesUpdate() {
       void queryClient.invalidateQueries({
         queryKey: ["invoicesId"],
       });
+      void queryClient.invalidateQueries({
+        queryKey: ["statusInvoices"],
+      });
     },
   });
 }

@@ -41,7 +41,7 @@ export default function InvoiceForm({
   const invoiceId = initialData?.id ?? null;
   const invoiceNumber = initialData?.invoice_number ?? "";
   const [stateTenantId, setStateTenantId] = useState(tenantId);
-  const [status, setStatus] = useState("unpaid");
+  const [status, setStatus] = useState(initialData?.status ?? "unpaid");
   const [prevDate, setPrevDate] = useState(prevDateInput);
   const [prevReading, setPrevReading] = useState(prevReadingInput);
   const [currDate, setCurrDate] = useState(initialData?.curr_date ?? null);
@@ -84,7 +84,7 @@ export default function InvoiceForm({
                 setPrevDate("");
                 setPrevReading(0);
               }}
-              disabled={isSubmitting || !!initialData?.tenant_id}
+              disabled={isSubmitting || tenantId == stateTenantId}
               className={INPUT_CLASSES}
             >
               <option value="" disabled>

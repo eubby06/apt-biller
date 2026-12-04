@@ -1,11 +1,12 @@
 import type { Tenant } from "./types";
 import { useNavigate } from "react-router-dom";
 import { formatMonthDay } from "./dueDate";
+import { widgetColors, type WidgetColor } from "./widgetColors";
 
 interface TenantWidgetProps {
   tenants: Tenant[];
   title: string;
-  color: string;
+  color: WidgetColor;
 }
 
 export default function TenantWidget({
@@ -13,9 +14,10 @@ export default function TenantWidget({
   title,
   color,
 }: TenantWidgetProps) {
-  const headingStyle = `text-2xl sm:text-3xl font-bold tracking-tight text-red-50 mb-2 border-b-1 border-${color}-200 pb-2`;
-  const tableStyle = `w-full text-left border-collapse text-${color}-200`;
-  const wrapperStyle = `bg-${color}-500 flex-1 rounded-md p-6`;
+  const colors = widgetColors[color];
+  const headingStyle = `text-2xl sm:text-3xl font-bold tracking-tight text-red-50 mb-2 border-b-1 ${colors.border} pb-2`;
+  const tableStyle = `w-full text-left border-collapse ${colors.text}`;
+  const wrapperStyle = `${colors.background} flex-1 rounded-md p-6`;
 
   const navigation = useNavigate();
 
@@ -23,30 +25,45 @@ export default function TenantWidget({
     <>
       <div className={wrapperStyle}>
         <h1 className={headingStyle}>{title}</h1>
-        <table className={tableStyle}>
-          <thead>
-            <tr>
-              <th>Tenant</th>
-              <th>Due Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {tenants.map((tenant: Tenant) => (
-              <tr key={tenant.id}>
-                <td>
-                  <a
-                    className="cursor-pointer"
-                    onClick={() => {
-                      navigation(`/tenants/${tenant.id}/invoices`);
-                    }}
-                  ></a>
-                  {tenant.name}
-                </td>
-                <td>{formatMonthDay(tenant.move_in_date)}</td>
+        {tenants.length > 0 ? (
+          <table className={tableStyle}>
+            <thead>
+              <tr>
+                <th>Tenant</th>
+                <th>Due</th>
+                <th>Action</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {tenants.map((tenant: Tenant) => (
+                <tr key={tenant.id}>
+                  <td>
+                    <a
+                      className="cursor-pointer"
+                      onClick={() => {
+                        navigation(`/tenants/${tenant.id}/invoices`);
+                      }}
+                    ></a>
+                    {tenant.name}
+                  </td>
+                  <td>{formatMonthDay(tenant.move_in_date)}</td>
+                  <td>
+                    <a
+                      className="cursor-pointer"
+                      onClick={() => {
+                        navigation(`/tenants/${tenant.id}/invoices/create`);
+                      }}
+                    >
+                      Create Invoice
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className={`text-center ${colors.text}`}>No Tenants</p>
+        )}
       </div>
     </>
   );

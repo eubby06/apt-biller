@@ -36,7 +36,7 @@ const App: React.FC = () => {
     <>
       <div className="flex flex-col md:flex-row gap-4">
         <InvoiceWidget
-          title="Paid Invoice"
+          title="Recently Paid Invoice"
           color="green"
           invoices={paidInvoices ?? []}
         />

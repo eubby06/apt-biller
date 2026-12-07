@@ -43,13 +43,14 @@ test("successful login stores token, clears cached data and redirects", async ()
       useMutation: (options) => { mutation = options; return { isError: false }; },
     },
     "react-router-dom": { useNavigate: () => (...args) => { destination = args; } },
-    axios: { post: async (...args) => { request = args; return { data: { token: "test-token" } }; } },
+    axios: {},
+    "./api": { __esModule: true, default: { post: async (...args) => { request = args; return { data: { token: "test-token" } }; } } },
   }, storage);
 
   login.default();
   await mutation.mutationFn();
   mutation.onSuccess();
-  assert.equal(request[0], "http://127.0.0.1:8000/api/login");
+  assert.equal(request[0], "/login");
   assert.equal(storage.getItem("token"), "test-token");
   assert.equal(removed, true);
   assert.equal(destination[0], "/");
@@ -66,24 +67,24 @@ test("login rejects a response without a token", async () => {
       useMutation: (options) => { mutation = options; return { isError: false }; },
     },
     "react-router-dom": { useNavigate: () => () => {} },
-    axios: { post: async () => ({ data: {} }) },
+    axios: {},
+    "./api": { __esModule: true, default: { post: async () => ({ data: {} }) } },
   }, { setItem: () => assert.fail("Invalid token must not be stored") });
   login.default();
   await assert.rejects(mutation.mutationFn(), /valid token/);
 });
 
-test("user query sends the token to the API port and is disabled without one", async () => {
+test("user query requests the user through the shared client and is disabled without one", async () => {
   let request;
   let token = "test-token";
   const hooks = loadModule("../src/useUser.tsx", {
     "@tanstack/react-query": { useQuery: (options) => options },
-    axios: { get: async (...args) => { request = args; return { data: { id: 1 } }; } },
+    "./api": { __esModule: true, default: { get: async (...args) => { request = args; return { data: { id: 1 } }; } } },
   }, { getItem: () => token });
   const query = hooks.useUser();
   assert.equal(query.enabled, true);
   await query.queryFn();
-  assert.equal(request[0], "http://127.0.0.1:8000/api/user");
-  assert.equal(request[1].headers.Authorization, "Bearer test-token");
+  assert.equal(request[0], "/user");
   token = null;
   assert.equal(hooks.useUser().enabled, false);
 });

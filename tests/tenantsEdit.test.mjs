@@ -22,7 +22,7 @@ function renderEdit(result, id = "4") {
         return { useNavigate: () => () => {}, useParams: () => ({ tenantId: id }) };
       }
       if (name === "./useTenants") {
-        return { useTenantsCreate: () => ({}), useTenantsById: () => result };
+        return { useTenantsUpdate: () => ({}), useTenantsById: () => result };
       }
       if (name === "./TenantForm") return TenantForm;
       return require(name);

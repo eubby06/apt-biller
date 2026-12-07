@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import api from "./api";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -11,7 +12,7 @@ export default function Login() {
   const queryClient = useQueryClient();
   const loginMutation = useMutation({
     mutationFn: async () => {
-      const response = await axios.post<unknown>("http://127.0.0.1:8000/api/login", {
+      const response = await api.post<unknown>("/login", {
         email,
         password,
       });

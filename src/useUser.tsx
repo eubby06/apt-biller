@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
+import api from "./api";
 
 export function useUser() {
   const token = localStorage.getItem("token");
@@ -7,9 +7,7 @@ export function useUser() {
   return useQuery({
     queryKey: ["user", token],
     queryFn: async () => {
-      const res = await axios.get("http://127.0.0.1:8000/api/user", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await api.get("/user");
       return res.data;
     },
     enabled: !!token,

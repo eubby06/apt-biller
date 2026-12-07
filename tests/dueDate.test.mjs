@@ -24,7 +24,12 @@ test("treats February 29 as due only in a leap year", () => {
 });
 
 test("reports invalid dates", () => {
-  for (const date of ["2-09", "2026-02-09", "00-01", "13-01", "04-31", "02-30", ""]) {
+  for (const date of ["2-09", "00-01", "13-01", "04-31", "02-30", ""]) {
     assert.equal(isAlmostDue(date, new Date(2026, 0, 1)), null);
   }
+});
+
+test("accepts full move-in dates and uses only month and day", () => {
+  assert.equal(isAlmostDue("2024-11-12", new Date(2026, 10, 11)), true);
+  assert.equal(isAlmostDue("2024-11-20", new Date(2026, 10, 11)), false);
 });

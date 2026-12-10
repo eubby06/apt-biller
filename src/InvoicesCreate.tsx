@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import type { InvoiceFormData } from "./types";
 import { useInvoicesCreate } from "./useInvoices";
 import InvoiceForm from "./InvoiceForm";
+import { toast } from "sonner";
 
 const App: React.FC = () => {
   const navigate = useNavigate();
@@ -14,8 +15,17 @@ const App: React.FC = () => {
 
     createInvoice.mutate(payload, {
       onSuccess: () => {
+        toast.success("Invoice created successfully.");
         setIsSubmitting(false);
         navigate(`/tenants/${payload.tenant_id}/invoices`);
+      },
+      onError: (error) => {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Failed to create this tenant.";
+
+        toast.error(message);
       },
     });
   };

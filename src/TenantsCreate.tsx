@@ -3,6 +3,7 @@ import type { TenantFormData } from "./types";
 import { useNavigate } from "react-router-dom";
 import { useTenantsCreate } from "./useTenants";
 import TenantForm from "./TenantForm";
+import { toast } from "sonner";
 
 const App: React.FC = () => {
   const navigate = useNavigate();
@@ -14,8 +15,17 @@ const App: React.FC = () => {
 
     createTenant.mutate(payload, {
       onSuccess: () => {
+        toast.success("Tenant created successfully.");
         setIsSubmitting(false);
         navigate(`/tenants`);
+      },
+      onError: (error) => {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Failed to create this tenant.";
+
+        toast.error(message);
       },
     });
   };

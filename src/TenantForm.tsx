@@ -28,6 +28,7 @@ const UNITS: Unit[] = [
 ];
 
 const PLANS: Plan[] = [
+  { name: "No Plan", value: "no_plan" },
   { name: "High Speed", value: "high_speed" },
   { name: "Low Speed", value: "low_speed" },
 ];

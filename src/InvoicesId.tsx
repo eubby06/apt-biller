@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import type { InvoiceFormData } from "./types";
 import { useInvoicesUpdate, useInvoicesById } from "./useInvoices";
 import InvoiceForm from "./InvoiceForm";
+import { toast } from "sonner";
 
 export default function InvoicesId() {
   const navigate = useNavigate();
@@ -38,8 +39,17 @@ export default function InvoicesId() {
 
     updateInvoice.mutate(payload, {
       onSuccess: () => {
+        toast.success("Invoice updated successfully.");
         navigate(`/tenants/${payload.tenant_id}/invoices`);
         setIsSubmitting(false);
+      },
+      onError: (error) => {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Failed to update this tenant.";
+
+        toast.error(message);
       },
     });
   };

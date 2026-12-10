@@ -3,6 +3,7 @@ import type { TenantFormData } from "./types";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTenantsUpdate, useTenantsById } from "./useTenants";
 import TenantForm from "./TenantForm";
+import { toast } from "sonner";
 
 const App: React.FC = () => {
   const navigate = useNavigate();
@@ -40,8 +41,17 @@ const App: React.FC = () => {
     setIsSubmitting(true);
     updateTenant.mutate(payload, {
       onSuccess: () => {
+        toast.success("Tenant updated successfully.");
         setIsSubmitting(false);
         navigate(`/tenants`);
+      },
+      onError: (error) => {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Failed to update this tenant.";
+
+        toast.error(message);
       },
     });
   };

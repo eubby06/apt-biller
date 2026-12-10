@@ -1,6 +1,6 @@
 import type { Tenant } from "./types";
 import { useNavigate } from "react-router-dom";
-import { formatMonthDay } from "./dueDate";
+import { getDueDate } from "./dueDate";
 import { widgetColors, type WidgetColor } from "./widgetColors";
 
 interface TenantWidgetProps {
@@ -30,7 +30,7 @@ export default function TenantWidget({
             <thead>
               <tr>
                 <th>Tenant</th>
-                <th>Due</th>
+                <th>Due on</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -46,7 +46,7 @@ export default function TenantWidget({
                     ></a>
                     {tenant.name}
                   </td>
-                  <td>{formatMonthDay(tenant.move_in_date)}</td>
+                  <td>{getDueDate(tenant.move_in_date)}</td>
                   <td>
                     <a
                       className="cursor-pointer"

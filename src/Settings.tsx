@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Button from "./Button";
 import { useSettings, useSettingsCreate } from "./useSettings";
 import type { Settings } from "./types";
+import { toast } from "sonner";
 
 const INPUT_CLASSES =
   "block w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm";
@@ -51,7 +52,14 @@ export default function Settings() {
 
     createSettings.mutate(payload, {
       onSuccess: () => {
+        toast.success("Settings saved successfully.");
         navigation("/settings");
+      },
+      onError: (error) => {
+        const message =
+          error instanceof Error ? error.message : "Failed to save settings.";
+
+        toast.error(message);
       },
     });
   };

@@ -2,6 +2,7 @@ import React from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useLogout } from "./useAuth";
+import { Toaster } from "sonner";
 
 interface LayoutProps {
   children: ReactNode;
@@ -90,6 +91,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
         {/* Main content adjusts left margin on desktop to clear the fixed sidebar */}
         <div className="flex flex-col flex-grow md:pl-64">
+          <Toaster position="top-right" richColors />
           <main className="flex-grow p-6 w-full mx-auto">{children}</main>
           <Footer />
         </div>

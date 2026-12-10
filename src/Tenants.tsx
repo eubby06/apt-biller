@@ -4,6 +4,7 @@ import Button from "./Button";
 import { useTenants, useTenantsRemove } from "./useTenants";
 import type { Tenant } from "./types";
 import { isAlmostDue, formatMonthDay } from "./dueDate";
+import { toast } from "sonner";
 
 const App: React.FC = () => {
   const { data: tenants, isLoading, isError, error } = useTenants();
@@ -25,7 +26,16 @@ const App: React.FC = () => {
     if (confirmed) {
       removeTenant.mutate(tenantId, {
         onSuccess: () => {
+          toast.success("Tenant deleted successfully.");
           return navigation(`/tenants`);
+        },
+        onError: (error) => {
+          const message =
+            error instanceof Error
+              ? error.message
+              : "Failed to delete this tenant.";
+
+          toast.error(message);
         },
       });
     }

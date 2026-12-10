@@ -1,4 +1,6 @@
-function parseMonthDay(moveInDate: string): { month: number; day: number } | null {
+function parseMonthDay(
+  moveInDate: string,
+): { month: number; day: number } | null {
   const match = /^(?:\d{4}-)?(\d{2})-(\d{2})/.exec(moveInDate);
   if (!match) return null;
   const month = Number(match[1]);
@@ -65,4 +67,45 @@ export function formatMonthDay(moveInDate: string) {
   };
 
   return `${day}${getOrdinal(day)} ${months[month - 1]}`;
+}
+
+export function getDueDate(moveInDate: string) {
+  const parsed = parseMonthDay(moveInDate);
+  if (!parsed) return "";
+  const { day } = parsed;
+
+  const now = new Date();
+  const monthIndex = now.getMonth();
+
+  const months = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+
+  // Determine the ordinal suffix
+  const getOrdinal = (n: number) => {
+    if (n > 3 && n < 21) return "th";
+    switch (n % 10) {
+      case 1:
+        return "st";
+      case 2:
+        return "nd";
+      case 3:
+        return "rd";
+      default:
+        return "th";
+    }
+  };
+
+  return `${day}${getOrdinal(day)} ${months[monthIndex]}`;
 }

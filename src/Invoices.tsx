@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useInvoicesByTenantId, useInvoicesRemove } from "./useInvoices";
 import type { Invoice } from "./types";
 import FormatTimestamp from "./FormatTimestamp";
+import { toast } from "sonner";
 
 const App: React.FC = () => {
   const navigation = useNavigate();
@@ -25,7 +26,16 @@ const App: React.FC = () => {
     if (confirmed) {
       removeInvoice.mutate(invoiceNumber, {
         onSuccess: () => {
+          toast.success("Invoice deleted successfully.");
           navigation(`/tenants/${tenantId}/invoices`);
+        },
+        onError: (error) => {
+          const message =
+            error instanceof Error
+              ? error.message
+              : "Failed to delete this tenant.";
+
+          toast.error(message);
         },
       });
     }

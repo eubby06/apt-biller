@@ -23,7 +23,8 @@ export function isAlmostDue(
       today.getMonth(),
       today.getDate() + offset,
     );
-    if (date.getMonth() + 1 === parsed.month && date.getDate() === parsed.day) {
+    const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+    if (date.getDate() === Math.min(parsed.day, lastDay)) {
       return true;
     }
   }

@@ -177,7 +177,7 @@ const App: React.FC = () => {
                       >
                         {almostDue === null
                           ? `Invalid due date: ${tenant.move_in_date}`
-                          : formatMonthDay(tenant.move_in_date)}
+                          : formatMonthDay(tenant.move_in_date)}{" "}
                       </td>
                       <td className="px-6 py-4 text-right">
                         <button

@@ -14,17 +14,11 @@ test("matches all tenant names when the search is empty or whitespace", () => {
 });
 
 test("matches partial names without regard to case", () => {
-  assert.deepEqual(
-    filterTenants(tenants, "aLeX"),
-    [tenants[0], tenants[2]],
-  );
+  assert.deepEqual(filterTenants(tenants, "aLeX"), [tenants[0], tenants[2]]);
 });
 
 test("trims leading and trailing spaces from the search", () => {
-  assert.deepEqual(
-    filterTenants(tenants, "  Jordan  "),
-    [tenants[1]],
-  );
+  assert.deepEqual(filterTenants(tenants, "  Jordan  "), [tenants[1]]);
 });
 
 test("returns no rows when an active search has no matches", () => {
@@ -46,6 +40,14 @@ test("filters almost-due tenants using the existing due-date rules", () => {
   assert.deepEqual(
     filterTenants(tenants, "", "almost-due", new Date(2026, 10, 11)),
     [tenants[0]],
+  );
+});
+
+test("filters by the monthly due date regardless of move-in month", () => {
+  const tenant = { id: 4, name: "Taylor", move_in_date: "2025-01-12" };
+  assert.deepEqual(
+    filterTenants([tenant], "", "almost-due", new Date(2026, 10, 11)),
+    [tenant],
   );
 });
 

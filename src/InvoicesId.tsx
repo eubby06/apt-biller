@@ -25,6 +25,7 @@ export default function InvoicesId() {
 
   const initialData: InvoiceFormData = {
     id: invoice.id,
+    billing_month: invoice.billing_month,
     invoice_number: invoice.invoice_number,
     tenant_id: invoice.tenant_id,
     prev_date: invoice.prev_date,

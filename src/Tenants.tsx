@@ -41,8 +41,21 @@ const App: React.FC = () => {
     }
   };
 
-  if (isLoading) return <div>Loading profile...</div>;
-  if (isError) return <div>Error: {error.message}</div>;
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        Loading profile...
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex items-center justify-center min-h-screen text-red-500">
+        Error: {error.message}
+      </div>
+    );
+  }
 
   return (
     <>

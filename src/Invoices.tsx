@@ -48,9 +48,29 @@ const App: React.FC = () => {
     error,
   } = useInvoicesByTenantId(Number(tenantId));
 
-  if (isLoading) return <div>Loading invoices...</div>;
-  if (isError) return <div>Error: {error.message}</div>;
-  if (!invoices) return <div>No invoices found.</div>;
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        Loading invoices...
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex items-center justify-center min-h-screen text-red-500">
+        Error: {error.message}
+      </div>
+    );
+  }
+
+  if (!invoices) {
+    return (
+      <div className="flex items-center justify-center min-h-screen text-gray-500">
+        No invoices found.
+      </div>
+    );
+  }
   return (
     <>
       <div className="flex items-center justify-between pb-3">

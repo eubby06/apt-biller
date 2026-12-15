@@ -16,6 +16,21 @@ interface InvoiceFormProps {
   submitLabel: string;
 }
 
+const months = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
 export default function InvoiceForm({
   initialData,
   onSubmit,
@@ -41,6 +56,9 @@ export default function InvoiceForm({
   const invoiceId = initialData?.id ?? null;
   const invoiceNumber = initialData?.invoice_number ?? "";
   const [stateTenantId, setStateTenantId] = useState(tenantId);
+  const [billingMonth, setBillingMonth] = useState(
+    initialData?.billing_month ?? "",
+  );
   const [status, setStatus] = useState(initialData?.status ?? "unpaid");
   const [prevDate, setPrevDate] = useState(prevDateInput);
   const [prevReading, setPrevReading] = useState(prevReadingInput);
@@ -53,6 +71,7 @@ export default function InvoiceForm({
     e.preventDefault();
     onSubmit({
       id: Number(invoiceId),
+      billing_month: billingMonth,
       invoice_number: invoiceNumber,
       tenant_id: Number(stateTenantId),
       prev_date: prevDate,
@@ -97,7 +116,30 @@ export default function InvoiceForm({
               ))}
             </select>
           </div>
-
+          <div>
+            <label htmlFor="month" className={LABEL_CLASSES}>
+              Billing Month
+            </label>
+            <select
+              id="month"
+              required
+              value={billingMonth}
+              onChange={(e) => {
+                setBillingMonth(e.target.value);
+              }}
+              disabled={isSubmitting}
+              className={INPUT_CLASSES}
+            >
+              <option value="" disabled>
+                Select a month
+              </option>
+              {months?.map((month) => (
+                <option key={month} value={month}>
+                  {month.toUpperCase()}
+                </option>
+              ))}
+            </select>
+          </div>
           <div>
             <label htmlFor="prev_date" className={LABEL_CLASSES}>
               Previous Date

@@ -93,6 +93,9 @@ const App: React.FC = () => {
                   Invoice #
                 </th>
                 <th scope="col" className="px-6 py-3.5">
+                  Billing MOnth
+                </th>
+                <th scope="col" className="px-6 py-3.5">
                   Prev Date
                 </th>
                 <th scope="col" className="px-6 py-3.5">
@@ -120,6 +123,9 @@ const App: React.FC = () => {
                 >
                   <td className="px-6 py-4 font-semibold text-slate-900">
                     {invoice.invoice_number}
+                  </td>
+                  <td className="px-6 py-4 font-semibold text-slate-900">
+                    {invoice.billing_month}
                   </td>
                   <td className="px-6 py-4 font-semibold text-slate-900">
                     <FormatTimestamp timestamp={invoice.prev_date} />

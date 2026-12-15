@@ -48,14 +48,18 @@ export default function TenantWidget({
                   </td>
                   <td>{getDueDate(tenant.move_in_date)}</td>
                   <td>
-                    <a
-                      className="cursor-pointer"
-                      onClick={() => {
-                        navigation(`/tenants/${tenant.id}/invoices/create`);
-                      }}
-                    >
-                      Create Invoice
-                    </a>
+                    {tenant.is_invoice_created ? (
+                      <span className="text-sm font-medium">Billed</span>
+                    ) : (
+                      <a
+                        className="cursor-pointer hover:underline"
+                        onClick={() => {
+                          navigation(`/tenants/${tenant.id}/invoices/create`);
+                        }}
+                      >
+                        Create Invoice
+                      </a>
+                    )}
                   </td>
                 </tr>
               ))}

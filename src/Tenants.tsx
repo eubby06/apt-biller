@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Button from "./Button";
 import { useTenants, useTenantsRemove } from "./useTenants";
 import type { Tenant } from "./types";
-import { isAlmostDue, formatMonthDay } from "./dueDate";
+import { isAlmostDue, getDueDate } from "./dueDate";
 import { toast } from "sonner";
 import { filterTenants, type TenantDueDateStatus } from "./tenantFilters";
 
@@ -142,6 +142,9 @@ const App: React.FC = () => {
                 <th scope="col" className="px-6 py-3.5">
                   Due Date
                 </th>
+                <th scope="col" className="px-6 py-3.5">
+                  Is Billed
+                </th>
                 <th scope="col" className="px-6 py-3.5 text-right">
                   Actions
                 </th>
@@ -190,7 +193,10 @@ const App: React.FC = () => {
                       >
                         {almostDue === null
                           ? `Invalid due date: ${tenant.move_in_date}`
-                          : formatMonthDay(tenant.move_in_date)}{" "}
+                          : getDueDate(tenant.move_in_date)}{" "}
+                      </td>
+                      <td className="px-6 py-4 font-semibold text-slate-900">
+                        {tenant.is_invoice_created ? "Yes" : "No"}
                       </td>
                       <td className="px-6 py-4 text-right">
                         <button

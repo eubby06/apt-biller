@@ -24,6 +24,7 @@ function loadHooks(path, client) {
     exports,
     require: (name) => {
       if (name === "./api") return axios;
+      if (name === "./invoicePage.ts") return {};
       if (name === "@tanstack/react-query") {
         return {
           useQuery: (options) => options,

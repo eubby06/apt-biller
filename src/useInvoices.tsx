@@ -1,6 +1,38 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "./api";
 import type { InvoiceFormData, Invoice } from "./types";
+import { INVOICES_PER_PAGE, mapInvoicePage } from "./invoicePage.ts";
+
+export function useAllInvoices(page: number) {
+  return useQuery({
+    queryKey: ["allInvoices", page, INVOICES_PER_PAGE],
+    queryFn: async () => {
+      const response = await api.get<unknown>("/invoices", {
+        params: { page, per_page: INVOICES_PER_PAGE },
+      });
+      return mapInvoicePage(response.data, page);
+    },
+    staleTime: 1000 * 60 * 5,
+  });
+}
+
+export function useTenantInvoicePage(id: number, page: number) {
+  return useQuery({
+    queryKey: ["invoicesByTenant", id, page, INVOICES_PER_PAGE],
+    queryFn: async () => {
+      const response = await api.get<unknown>("/invoices", {
+        params: { tenant_id: id, page, per_page: INVOICES_PER_PAGE },
+      });
+      const result = mapInvoicePage(response.data, page);
+      return {
+        ...result,
+        items: result.items.map((invoice) => ({ ...invoice, tenantId: id })),
+      };
+    },
+    enabled: !!id,
+    staleTime: 1000 * 60 * 5,
+  });
+}
 
 export function useInvoicesByTenantId(id: number) {
   return useQuery({
@@ -50,6 +82,7 @@ export function useInvoicesRemove() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["invoicesByTenant"] });
       void queryClient.invalidateQueries({ queryKey: ["invoices"] });
+      void queryClient.invalidateQueries({ queryKey: ["allInvoices"] });
     },
   });
 }
@@ -63,6 +96,7 @@ export function useInvoicesCreate() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["invoicesByTenant"] });
+      void queryClient.invalidateQueries({ queryKey: ["allInvoices"] });
     },
   });
 }
@@ -84,6 +118,7 @@ export function useInvoicesUpdate() {
       void queryClient.invalidateQueries({
         queryKey: ["statusInvoices"],
       });
+      void queryClient.invalidateQueries({ queryKey: ["allInvoices"] });
     },
   });
 }

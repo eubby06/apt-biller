@@ -4,6 +4,7 @@ import test from "node:test";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import api from "../src/api.ts";
+import * as invoicePage from "../src/invoicePage.ts";
 
 function loadHooks(path) {
   const source = readFileSync(new URL(path, import.meta.url), "utf8");
@@ -15,6 +16,7 @@ function loadHooks(path) {
     exports,
     require: (name) => {
       if (name === "./api") return api;
+      if (name === "./invoicePage.ts") return invoicePage;
       if (name === "@tanstack/react-query") {
         return {
           useQuery: (options) => options,

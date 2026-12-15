@@ -11,6 +11,7 @@ import InvoicesIdSms from "./InvoicesIdSms";
 import Login from "./Login";
 import Dashboard from "./Dashboard";
 import Settings from "./Settings";
+import AllInvoices from "./AllInvoices";
 
 import { ProtectedRoute } from "./ProtectedRoute";
 
@@ -45,6 +46,10 @@ const router = createBrowserRouter([
           {
             path: "tenants",
             element: <Tenants />,
+          },
+          {
+            path: "invoices",
+            element: <AllInvoices />,
           },
           {
             path: "tenants/create",

@@ -26,9 +26,24 @@ export default function Settings() {
   >(null);
   const [parkingRateInput, setParkingRate] = useState<number | null>(null);
 
-  if (isLoading) return <div>Loading settings...</div>;
-  if (isError)
-    return <div role="alert">Error loading settings: {error.message}</div>;
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center text-gray-500">
+        Loading settings...
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div
+        role="alert"
+        className="flex min-h-[60vh] items-center justify-center text-center text-red-600"
+      >
+        Error loading settings: {error.message}
+      </div>
+    );
+  }
   const waterRate = waterRateInput ?? settings?.water_rate ?? 0;
   const electricityRate =
     electricityRateInput ?? settings?.electricity_rate ?? 0;

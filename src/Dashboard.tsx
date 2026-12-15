@@ -28,10 +28,29 @@ const App: React.FC = () => {
   const isError = isPaidError || isDueSoonError || isUnpaidError;
   const error = paidError || dueSoonError || unpaidError;
 
-  if (isLoading) return <div>Loading invoices...</div>;
-  if (isError) return <div>Error: {error?.message}</div>;
-  if (!paidInvoices && !dueSoonInvoices && !unpaidInvoices)
-    return <div>No invoices found.</div>;
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center text-gray-500">
+        Loading invoices...
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center text-red-600">
+        Error: {error?.message}
+      </div>
+    );
+  }
+
+  if (!paidInvoices && !dueSoonInvoices && !unpaidInvoices) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center text-gray-500">
+        No invoices found.
+      </div>
+    );
+  }
   return (
     <>
       <div className="flex flex-col md:flex-row gap-4">

@@ -8,7 +8,7 @@ export function useTenants({ params }: { params?: { status?: string } } = {}) {
     queryKey: ["tenants", params?.status],
 
     // 2. The network request function (returns a Promise)
-    queryFn: async () => {
+    queryFn: async (): Promise<Tenant[]> => {
       const response = await api.get("/tenants", { params: params });
       return response.data.data;
     },

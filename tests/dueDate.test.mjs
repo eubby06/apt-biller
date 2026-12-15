@@ -17,10 +17,16 @@ test("handles month and year boundaries", () => {
   assert.equal(isAlmostDue("01-01", new Date(2026, 11, 29)), false);
 });
 
-test("treats February 29 as due only in a leap year", () => {
+test("uses the last day of shorter months", () => {
   assert.equal(isAlmostDue("02-29", new Date(2028, 1, 27)), true);
   assert.equal(isAlmostDue("02-29", new Date(2028, 1, 29)), true);
-  assert.equal(isAlmostDue("02-29", new Date(2027, 1, 27)), false);
+  assert.equal(isAlmostDue("02-29", new Date(2027, 1, 27)), true);
+  assert.equal(isAlmostDue("01-31", new Date(2027, 1, 25)), false);
+  assert.equal(isAlmostDue("01-31", new Date(2027, 1, 26)), true);
+  assert.equal(isAlmostDue("01-31", new Date(2027, 1, 28)), true);
+  assert.equal(isAlmostDue("01-31", new Date(2027, 2, 1)), false);
+  assert.equal(isAlmostDue("01-31", new Date(2028, 1, 27)), true);
+  assert.equal(isAlmostDue("01-31", new Date(2026, 3, 30)), true);
 });
 
 test("reports invalid dates", () => {
@@ -29,7 +35,8 @@ test("reports invalid dates", () => {
   }
 });
 
-test("accepts full move-in dates and uses only month and day", () => {
+test("accepts full move-in dates and matches the day every month", () => {
   assert.equal(isAlmostDue("2024-11-12", new Date(2026, 10, 11)), true);
+  assert.equal(isAlmostDue("2024-05-12", new Date(2026, 10, 11)), true);
   assert.equal(isAlmostDue("2024-11-20", new Date(2026, 10, 11)), false);
 });

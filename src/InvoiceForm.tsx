@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import type { InvoiceFormData, Tenant } from "./types";
+import type { InvoiceFormData } from "./types";
 import { useTenants } from "./useTenants";
 import { useInvoicesByTenantId } from "./useInvoices";
 import Button from "./Button";
@@ -90,7 +90,7 @@ export default function InvoiceForm({
               <option value="" disabled>
                 Select a tenant
               </option>
-              {tenants.map((tenant: Tenant) => (
+              {tenants?.map((tenant) => (
                 <option key={tenant.id} value={tenant.id}>
                   {tenant.name} (Unit {tenant.unit})
                 </option>

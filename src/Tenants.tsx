@@ -84,7 +84,7 @@ const App: React.FC = () => {
         </Button>
       </div>
 
-      <div className="w-full mx-auto p-6 bg-white border border-slate-200 rounded-xl shadow-sm">
+      <div className="w-full mx-auto p-4 md:p-6 bg-white border border-slate-200 rounded-xl shadow-sm">
         <div className="mb-6 grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="tenant-search" className={LABEL_CLASSES}>
@@ -125,10 +125,9 @@ const App: React.FC = () => {
           </div>
         </div>
 
-        {/* 1. Responsive Scroll Container */}
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-max border-collapse bg-white text-left text-sm text-slate-600">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="md:overflow-x-auto">
+          <table role="table" className="block w-full text-left text-sm text-slate-600 md:table md:min-w-max md:border-collapse md:bg-white">
+            <thead className="hidden md:table-header-group bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <tr>
                 <th scope="col" className="px-6 py-3.5">
                   ID
@@ -150,10 +149,10 @@ const App: React.FC = () => {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody role="rowgroup" className="block space-y-2 md:table-row-group md:space-y-0 md:divide-y md:divide-slate-100">
               {filteredTenants.length === 0 && hasActiveFilters ? (
-                <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center">
+                <tr role="row" className="block md:table-row">
+                  <td role="cell" colSpan={6} className="block px-6 py-8 text-center md:table-cell">
                     <p className="mb-4 text-slate-600">
                       No tenants match your filters.
                     </p>
@@ -175,53 +174,66 @@ const App: React.FC = () => {
                   return (
                     <tr
                       key={tenant.id}
-                      className="hover:bg-slate-50/70 transition-colors duration-150 cursor-pointer"
+                      role="row"
+                      className="block rounded-xl border border-slate-200 bg-white shadow-sm md:table-row md:rounded-none md:border-0 md:shadow-none md:hover:bg-slate-50/70"
                     >
-                      <td className="px-6 py-4 font-semibold text-slate-900">
+                      <td role="cell" className="flex items-start justify-between gap-3 rounded-t-lg bg-slate-800 px-4 py-2 text-right text-white md:hidden">
+                        <span className="text-xs font-medium uppercase">Name</span>
+                        <span className="min-w-0 break-words text-base font-bold">{tenant.name}</span>
+                      </td>
+                      <td role="cell" className="flex justify-between gap-3 px-4 py-0.5 font-semibold text-slate-900 md:table-cell md:px-6 md:py-4">
+                        <span className="text-xs font-medium uppercase text-slate-500 md:hidden">ID</span>
                         {tenant.id}
                       </td>
-                      <td className="px-6 py-4 font-semibold text-slate-900">
+                      <td role="cell" className="hidden px-6 py-4 font-semibold text-slate-900 md:table-cell">
                         {tenant.name}
                       </td>
-                      <td className="px-6 py-4 font-semibold text-slate-900">
+                      <td role="cell" className="flex justify-between gap-3 px-4 py-0.5 font-semibold text-slate-900 md:table-cell md:px-6 md:py-4">
+                        <span className="text-xs font-medium uppercase text-slate-500 md:hidden">Unit #</span>
                         {tenant.unit}
                       </td>
                       <td
-                        className={`px-6 py-4 font-semibold ${
+                        role="cell"
+                        className={`flex justify-between gap-3 px-4 py-0.5 text-right font-semibold md:table-cell md:px-6 md:py-4 md:text-left ${
                           almostDue ? "text-red-600" : "text-slate-900"
                         }`}
                       >
+                        <span className="shrink-0 text-left text-xs font-medium uppercase text-slate-500 md:hidden">Due Date</span>
                         {almostDue === null
                           ? `Invalid due date: ${tenant.move_in_date}`
                           : getDueDate(tenant.move_in_date)}{" "}
                       </td>
-                      <td className="px-6 py-4 font-semibold text-slate-900">
+                      <td role="cell" className="flex justify-between gap-3 px-4 py-0.5 font-semibold text-slate-900 md:table-cell md:px-6 md:py-4">
+                        <span className="text-xs font-medium uppercase text-slate-500 md:hidden">Is Billed</span>
                         {tenant.is_invoice_created ? "Yes" : "No"}
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td role="cell" className="border-t border-slate-100 px-4 text-right md:border-0 md:px-6 md:py-4">
                         <button
+                          type="button"
                           onClick={() => {
                             if (tenant.id !== undefined) {
                               showInvoices(tenant.id);
                             }
                           }}
-                          className="px-2 text-sm font-semibold text-indigo-600 hover:text-indigo-900 transition-colors"
+                          className="min-h-11 px-2 text-sm font-semibold text-indigo-600 hover:text-indigo-900 transition-colors md:min-h-0"
                         >
                           Invoices
                         </button>
                         <button
+                          type="button"
                           onClick={() => {
                             navigation(`/tenants/${tenant.id}/edit`);
                           }}
-                          className="px-2 text-sm font-semibold text-indigo-600 hover:text-indigo-900 transition-colors"
+                          className="min-h-11 px-2 text-sm font-semibold text-indigo-600 hover:text-indigo-900 transition-colors md:min-h-0"
                         >
                           Edit
                         </button>
                         <button
+                          type="button"
                           onClick={() => {
                             deleteTenant(Number(tenant.id));
                           }}
-                          className="px-2 text-sm font-semibold text-indigo-600 hover:text-indigo-900 transition-colors"
+                          className="min-h-11 px-2 text-sm font-semibold text-indigo-600 hover:text-indigo-900 transition-colors md:min-h-0"
                         >
                           Delete
                         </button>

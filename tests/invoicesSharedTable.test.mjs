@@ -4,7 +4,7 @@ import test from "node:test";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import * as invoicePage from "../src/invoicePage.ts";
-import { containsText, findAll } from "./allInvoicesTestUtils.mjs";
+import { containsText, findAll, row, setup } from "./allInvoicesTestUtils.mjs";
 
 test("tenant invoices use the shared table and request the selected tenant page", () => {
   const source = readFileSync(new URL("../src/Invoices.tsx", import.meta.url), "utf8");
@@ -45,6 +45,8 @@ test("tenant invoices use the shared table and request the selected tenant page"
     },
   });
   const table = findAll(exports.default(), (el) => el.type === InvoiceTable)[0];
+  assert.equal(table.props.mobileCards, true);
+  assert.notEqual(table.props.showTenantDetails, true);
   assert.equal(table.props.invoices[0].tenantId, 5);
   assert.equal(table.props.invoices[0].previousReading, 10);
   assert.equal(table.props.invoices[0].totalAmount, 1234.5);
@@ -52,6 +54,21 @@ test("tenant invoices use the shared table and request the selected tenant page"
   const pagination = findAll(exports.default(), (el) => el.type === InvoicePagination)[0];
   assert.equal(pagination.props.page, 2);
   assert.equal(pagination.props.lastPage, 2);
+});
+
+test("tenant invoice cards show the tenant heading only on mobile", () => {
+  const app = setup(() => ({ data: {
+    items: [row(1, { tenantName: "Alex" })], currentPage: 1, lastPage: 1, total: 1,
+  } }), "page=1", 5);
+  const page = app.render();
+  const table = findAll(page, (el) => el.type === "table")[0];
+  const invoice = findAll(table, (el) => el.type === "tr")[1];
+  const tenantCell = findAll(invoice, (el) => el.type === "td" && containsText(el, "Alex"))[0];
+  assert.match(tenantCell.props.className, /bg-slate-800.*text-white.*md:hidden/);
+  assert.equal(containsText(invoice, "Billing Month"), true);
+  assert.equal(containsText(invoice, "Total Amount"), true);
+  assert.equal(containsText(invoice, "Status"), true);
+  assert.equal(findAll(invoice, (el) => el.type === "button" && el.props.children === "Edit").length, 1);
 });
 
 test("the tenant invoice table displays formatted totals including zero and unavailable values", () => {
@@ -64,8 +81,8 @@ test("the tenant invoice table displays formatted totals including zero and unav
     exports,
     require: (name) => {
       if (name === "react/jsx-runtime") return {
-        jsx: (type, props) => ({ type, props }),
-        jsxs: (type, props) => ({ type, props }),
+        jsx: (type, props) => typeof type === "function" ? type(props) : { type, props },
+        jsxs: (type, props) => typeof type === "function" ? type(props) : { type, props },
       };
       if (name === "react-router-dom") return { useNavigate: () => () => {} };
       if (name === "./useInvoices") return { useInvoicesRemove: () => ({}) };
@@ -83,5 +100,5 @@ test("the tenant invoice table displays formatted totals including zero and unav
   const rows = findAll(table, (el) => el.type === "tr").slice(1);
   assert.equal(containsText(rows[0], "PHP 1234.5"), true);
   assert.equal(containsText(rows[1], "PHP 0"), true);
-  assert.equal(findAll(rows[2], (el) => el.type === "td")[2].props.children, "Not available");
+  assert.equal(containsText(findAll(rows[2], (el) => el.type === "td")[2], "Not available"), true);
 });

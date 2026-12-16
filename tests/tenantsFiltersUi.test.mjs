@@ -4,7 +4,7 @@ import test from "node:test";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { filterTenants } from "../src/tenantFilters.ts";
-import { formatMonthDay, isAlmostDue } from "../src/dueDate.ts";
+import { formatMonthDay, getDueDate, isAlmostDue } from "../src/dueDate.ts";
 
 const source = readFileSync(new URL("../src/Tenants.tsx", import.meta.url), "utf8");
 const javascript = ts.transpileModule(source, {
@@ -47,7 +47,7 @@ function setup(tenants) {
           useTenantsRemove: () => ({ mutate: () => {} }),
         };
       }
-      if (name === "./dueDate") return { formatMonthDay, isAlmostDue };
+      if (name === "./dueDate") return { formatMonthDay, getDueDate, isAlmostDue };
       if (name === "./tenantFilters") return { filterTenants };
       if (name === "sonner") return { toast: { success: () => {}, error: () => {} } };
       throw new Error(`Unexpected dependency: ${name}`);
@@ -122,4 +122,18 @@ test("offers all due-date filter options", () => {
     Array.from(select.props.children, (option) => option.props.value),
     ["all", "almost-due", "not-almost-due"],
   );
+});
+
+test("tenant rows become compact mobile cards with the existing fields and actions", () => {
+  const page = setup(tenants).render();
+  const table = find(page, (element) => element.type === "table");
+  const heading = find(table, (element) => element.type === "td" && element.props.className?.includes("bg-slate-800"));
+  assert.match(table.props.className, /\bblock\b.*md:table/);
+  assert.match(heading.props.className, /text-white.*md:hidden/);
+  assert.equal(containsText(heading, "Alex Smith"), true);
+  const name = find(heading, (element) => element.type === "span" && element.props.children === "Alex Smith");
+  assert.match(name.props.className, /font-bold/);
+  for (const text of ["Unit #", "Due Date", "Is Billed", "Invoices", "Edit", "Delete"]) {
+    assert.equal(containsText(table, text), true, text);
+  }
 });

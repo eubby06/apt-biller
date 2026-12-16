@@ -31,7 +31,7 @@ export default function AllInvoices() {
         <p>No invoices found.</p>
       ) : (
         <>
-          <InvoiceTable invoices={data.items} showTenantDetails />
+          <InvoiceTable invoices={data.items} showTenantDetails mobileCards />
           <InvoicePagination page={page} lastPage={data.lastPage} navigate={navigate} />
         </>
       )}

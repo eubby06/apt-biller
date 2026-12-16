@@ -37,7 +37,7 @@ export default function Invoices() {
       </div>
       {data.total === 0 ? <p>No invoices found.</p> : (
         <>
-          <InvoiceTable invoices={data.items} />
+          <InvoiceTable invoices={data.items} mobileCards />
           <InvoicePagination page={page} lastPage={data.lastPage} navigate={navigate} />
         </>
       )}

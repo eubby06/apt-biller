@@ -47,6 +47,8 @@ empty/error/retry, bounds, and shrinking totals.
 6. Open a tenant's invoices and check previous, next, numbered pages, browser
    history, and recovery after deleting the last invoice on the final page.
    Verify the invoice form still receives its tenant invoice data.
+7. On a mobile viewport, verify All Invoices cards show tenant, billing month,
+   total amount, status, and actions. On desktop, verify the full table remains visible.
 
 The last recorded baseline before this plan had three unrelated existing UI
 test failures due to missing `getDueDate` test mocks. Re-run checks and report

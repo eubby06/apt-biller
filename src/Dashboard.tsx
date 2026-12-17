@@ -60,7 +60,7 @@ const App: React.FC = () => {
           invoices={paidInvoices ?? []}
         />
         <TenantWidget
-          title="Due Soon"
+          title="For Invoicing"
           color="orange"
           tenants={dueSoonInvoices ?? []}
         />

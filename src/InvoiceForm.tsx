@@ -16,20 +16,8 @@ interface InvoiceFormProps {
   submitLabel: string;
 }
 
-const months = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
+const isValidBillingMonth = (value: string) =>
+  /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(value);
 
 export default function InvoiceForm({
   initialData,
@@ -59,6 +47,11 @@ export default function InvoiceForm({
   const [billingMonth, setBillingMonth] = useState(
     initialData?.billing_month ?? "",
   );
+  const [billingMonthError, setBillingMonthError] = useState(
+    initialData?.billing_month && !isValidBillingMonth(initialData.billing_month)
+      ? "Select a valid billing month and year."
+      : "",
+  );
   const [status, setStatus] = useState(initialData?.status ?? "unpaid");
   const [prevDate, setPrevDate] = useState(prevDateInput);
   const [prevReading, setPrevReading] = useState(prevReadingInput);
@@ -69,6 +62,10 @@ export default function InvoiceForm({
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!isValidBillingMonth(billingMonth)) {
+      setBillingMonthError("Select a valid billing month and year.");
+      return;
+    }
     onSubmit({
       id: Number(invoiceId),
       billing_month: billingMonth,
@@ -120,25 +117,27 @@ export default function InvoiceForm({
             <label htmlFor="month" className={LABEL_CLASSES}>
               Billing Month
             </label>
-            <select
+            <input
               id="month"
+              type="month"
               required
-              value={billingMonth}
+              min="0001-01"
+              max="9999-12"
+              value={isValidBillingMonth(billingMonth) ? billingMonth : ""}
               onChange={(e) => {
                 setBillingMonth(e.target.value);
+                setBillingMonthError("");
               }}
+              aria-invalid={billingMonthError ? true : undefined}
+              aria-describedby={billingMonthError ? "billing-month-error" : undefined}
               disabled={isSubmitting}
               className={INPUT_CLASSES}
-            >
-              <option value="" disabled>
-                Select a month
-              </option>
-              {months?.map((month) => (
-                <option key={month} value={month}>
-                  {month.toUpperCase()}
-                </option>
-              ))}
-            </select>
+            />
+            {billingMonthError && (
+              <p id="billing-month-error" role="alert" className="mt-1 text-sm text-red-600">
+                {billingMonthError}
+              </p>
+            )}
           </div>
           <div>
             <label htmlFor="prev_date" className={LABEL_CLASSES}>

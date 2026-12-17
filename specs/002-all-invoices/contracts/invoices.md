@@ -29,7 +29,7 @@ requests 10 items without a tenant filter:
       "id": 101,
       "invoice_number": "INV-101",
       "tenant_id": 3,
-      "billing_month": "November",
+      "billing_month": "2026-11",
       "total": 6500,
       "prev_date": "2026-10-01",
       "prev_reading": 100,
@@ -58,6 +58,8 @@ The sample is illustrative. Constraints and missing-value handling are defined
 in [data-model.md](../data-model.md). A successful empty collection has an
 empty `data` array, `meta.total: 0`, and `meta.last_page: 1`. An out-of-range
 page must still return reliable pagination metadata so the client can recover.
+
+Invoice creation and updates send `billing_month` as `YYYY-MM`.
 
 Do not reinterpret an unpaginated array or missing metadata as an empty page.
 Transport, authorization, malformed response, and server failures surface as

@@ -4,7 +4,7 @@ import { containsText, findAll, row, setup } from "./allInvoicesTestUtils.mjs";
 
 test("shows invoice fields across tenants in source order without due dates", () => {
   const invoices = [row(2), row(1, { tenantName: "Jordan", invoiceNumber: null })];
-  const app = setup(() => ({ data: { items: invoices, currentPage: 1, lastPage: 1, total: 2 } }));
+  const app = setup(() => ({ data: { data: invoices, currentPage: 1, lastPage: 1, total: 2 } }));
   const page = app.render();
   for (const value of ["Alex", "Jordan", "INV-2", "November", "PHP 0", "pending", "Not available"]) {
     assert.equal(containsText(page, value), true, value);
@@ -18,7 +18,7 @@ test("shows invoice fields across tenants in source order without due dates", ()
 
 test("uses labelled stacked rows on mobile and the table layout on desktop", () => {
   const app = setup(() => ({ data: {
-    items: [row(3, { totalAmount: 1250, previousReading: 0 })],
+    data: [row(3, { totalAmount: 1250, previousReading: 0 })],
     currentPage: 1, lastPage: 1, total: 1,
   } }));
   const page = app.render();
@@ -47,7 +47,7 @@ test("uses labelled stacked rows on mobile and the table layout on desktop", () 
 });
 
 test("invoice actions use the row's tenant and keep the all-invoices page after deletion", () => {
-  const app = setup(() => ({ data: { items: [row(3, { tenantId: 9 })], currentPage: 2, lastPage: 2, total: 11 } }), "page=2");
+  const app = setup(() => ({ data: { data: [row(3, { tenantId: 9 })], currentPage: 2, lastPage: 2, total: 11 } }), "page=2");
   const page = app.render();
   const action = (label) => findAll(page, (el) => el.type === "button" && el.props.children === label)[0];
   action("SMS").props.onClick();
@@ -63,7 +63,7 @@ test("invoice actions use the row's tenant and keep the all-invoices page after 
 });
 
 test("disables actions that require unavailable invoice or tenant identity", () => {
-  const app = setup(() => ({ data: { items: [row(1, { tenantId: null })], currentPage: 1, lastPage: 1, total: 1 } }));
+  const app = setup(() => ({ data: { data: [row(1, { tenantId: null })], currentPage: 1, lastPage: 1, total: 1 } }));
   const page = app.render();
   const action = (label) => findAll(page, (el) => el.type === "button" && el.props.children === label)[0];
   assert.equal(action("SMS").props.disabled, true);
@@ -73,7 +73,7 @@ test("disables actions that require unavailable invoice or tenant identity", () 
 });
 
 test("reports a failed deletion without leaving the invoice list", () => {
-  const app = setup(() => ({ data: { items: [row(3)], currentPage: 1, lastPage: 1, total: 1 } }));
+  const app = setup(() => ({ data: { data: [row(3)], currentPage: 1, lastPage: 1, total: 1 } }));
   app.state.failDelete = true;
   const page = app.render();
   findAll(page, (el) => el.type === "button" && el.props.children === "Delete")[0].props.onClick();

@@ -10,30 +10,6 @@ export interface Tenant {
   is_invoice_created: boolean;
 }
 
-export type InvoiceStatus = "pending" | "paid";
-
-export interface Invoice {
-  id: number;
-  billing_month: string;
-  invoice_number: string;
-  tenant_id: number;
-  prev_date: string;
-  prev_reading: number;
-  curr_date: string;
-  curr_reading: number;
-  electricity_rate: number;
-  electricity_amount: number;
-  total_heads: number;
-  water_rate: number;
-  water_amount: number;
-  rent_amount: number;
-  internet_amount: number;
-  parking_amount: number;
-  total: number;
-  status: InvoiceStatus;
-  tenant: Tenant | null;
-}
-
 export interface InvoiceFormData {
   id?: number;
   billing_month: string;

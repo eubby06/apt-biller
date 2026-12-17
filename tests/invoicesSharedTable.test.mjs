@@ -47,13 +47,14 @@ test("tenant invoices use the shared table and request the selected tenant page"
   const table = findAll(exports.default(), (el) => el.type === InvoiceTable)[0];
   assert.equal(table.props.mobileCards, true);
   assert.notEqual(table.props.showTenantDetails, true);
-  assert.equal(table.props.invoices[0].tenantId, 5);
-  assert.equal(table.props.invoices[0].previousReading, 10);
-  assert.equal(table.props.invoices[0].totalAmount, 1234.5);
+  assert.equal(table.props.invoices.data[0].tenantId, 5);
+  assert.equal(table.props.invoices.data[0].previousReading, 10);
+  assert.equal(table.props.invoices.data[0].totalAmount, 1234.5);
+  assert.equal(table.props.invoices.currentPage, 2);
   assert.deepEqual(request, { tenantId: 5, page: 2 });
   const pagination = findAll(exports.default(), (el) => el.type === InvoicePagination)[0];
-  assert.equal(pagination.props.page, 2);
-  assert.equal(pagination.props.lastPage, 2);
+  assert.equal(pagination.props.invoices.currentPage, 2);
+  assert.equal(pagination.props.invoices.lastPage, 2);
 });
 
 test("tenant invoice cards show the tenant heading only on mobile", () => {
@@ -87,6 +88,7 @@ test("the tenant invoice table displays formatted totals including zero and unav
       if (name === "react-router-dom") return { useNavigate: () => () => {} };
       if (name === "./useInvoices") return { useInvoicesRemove: () => ({}) };
       if (name === "./FormatCurrency") return { formatCurrency: (value) => `PHP ${value}` };
+      if (name === "./invoicePage.ts") return invoicePage;
       if (name === "./FormatTimestamp") return { __esModule: true, default: () => null };
       if (name === "sonner") return { toast: {} };
       throw new Error(`Unexpected dependency: ${name}`);
@@ -95,7 +97,7 @@ test("the tenant invoice table displays formatted totals including zero and unav
   const invoices = [1234.5, 0, null].map((total, index) =>
     invoicePage.mapInvoiceRow({ id: index + 1, invoice_number: `INV-${index}`, total }),
   );
-  const table = exports.default({ invoices });
+  const table = exports.default({ invoices: { data: invoices, currentPage: 1, lastPage: 1, total: 3 } });
   assert.equal(containsText(table, "Total Amount"), true);
   const rows = findAll(table, (el) => el.type === "tr").slice(1);
   assert.equal(containsText(rows[0], "PHP 1234.5"), true);

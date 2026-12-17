@@ -37,10 +37,10 @@ export default function InvoiceForm({
 
   const lastInvoice = invoices?.at(-1);
   const prevDateInput =
-    initialData?.prev_date ?? lastInvoice?.curr_date?.slice(0, 10) ?? "";
+    initialData?.prev_date ?? lastInvoice?.currDate?.slice(0, 10) ?? "";
   const prevReadingInput =
     initialData?.prev_reading ??
-    (lastInvoice ? String(lastInvoice.curr_reading) : "");
+    (lastInvoice ? String(lastInvoice.currReading) : "");
   const invoiceId = initialData?.id ?? null;
   const invoiceNumber = initialData?.invoice_number ?? "";
   const [stateTenantId, setStateTenantId] = useState(tenantId);
@@ -48,7 +48,8 @@ export default function InvoiceForm({
     initialData?.billing_month ?? "",
   );
   const [billingMonthError, setBillingMonthError] = useState(
-    initialData?.billing_month && !isValidBillingMonth(initialData.billing_month)
+    initialData?.billing_month &&
+      !isValidBillingMonth(initialData.billing_month)
       ? "Select a valid billing month and year."
       : "",
   );
@@ -129,12 +130,18 @@ export default function InvoiceForm({
                 setBillingMonthError("");
               }}
               aria-invalid={billingMonthError ? true : undefined}
-              aria-describedby={billingMonthError ? "billing-month-error" : undefined}
+              aria-describedby={
+                billingMonthError ? "billing-month-error" : undefined
+              }
               disabled={isSubmitting}
               className={INPUT_CLASSES}
             />
             {billingMonthError && (
-              <p id="billing-month-error" role="alert" className="mt-1 text-sm text-red-600">
+              <p
+                id="billing-month-error"
+                role="alert"
+                className="mt-1 text-sm text-red-600"
+              >
                 {billingMonthError}
               </p>
             )}

@@ -1,18 +1,82 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  keepPreviousData,
+} from "@tanstack/react-query";
 import api from "./api";
-import type { InvoiceFormData, Invoice } from "./types";
+import type { InvoiceFormData } from "./types";
+import type { Invoice } from "./interfaces/invoice";
 import { INVOICES_PER_PAGE, mapInvoicePage } from "./invoicePage.ts";
+import { mapInvoiceDtoToModel } from "./interfaces/invoice";
+import type {
+  InvoiceDTO,
+  InvoiceFilters,
+  PaginatedInvoices,
+} from "./interfaces/invoice";
 
-export function useAllInvoices(page: number) {
-  return useQuery({
-    queryKey: ["allInvoices", page, INVOICES_PER_PAGE],
+interface LaravelPaginatedResponse {
+  data: InvoiceDTO[];
+  current_page?: number;
+  last_page?: number;
+  total?: number;
+  meta?: {
+    current_page?: number;
+    last_page?: number;
+    total?: number;
+  };
+}
+
+export function useAllInvoices(page: number, filters: InvoiceFilters) {
+  return useQuery<PaginatedInvoices>({
+    queryKey: ["invoices", page, filters],
     queryFn: async () => {
-      const response = await api.get<unknown>("/invoices", {
-        params: { page, per_page: INVOICES_PER_PAGE },
+      // Remove null/undefined/empty filter keys before sending query params
+      const cleanParams = Object.fromEntries(
+        Object.entries({
+          page,
+          per_page: INVOICES_PER_PAGE,
+          ...filters,
+        }).filter(
+          ([, value]) => value !== null && value !== undefined && value !== "",
+        ),
+      );
+
+      const { data } = await api.get<LaravelPaginatedResponse>("/invoices", {
+        params: cleanParams,
       });
-      return mapInvoicePage(response.data, page);
+
+      if (!data || !Array.isArray(data.data)) {
+        throw new Error("Invalid invoice response.");
+      }
+      const metadata = data.meta ?? data;
+      const {
+        current_page: currentPage,
+        last_page: lastPage,
+        total,
+      } = metadata;
+      if (
+        typeof currentPage !== "number" ||
+        !Number.isSafeInteger(currentPage) ||
+        currentPage < 1 ||
+        typeof lastPage !== "number" ||
+        !Number.isSafeInteger(lastPage) ||
+        lastPage < 1 ||
+        typeof total !== "number" ||
+        !Number.isSafeInteger(total) ||
+        total < 0
+      ) {
+        throw new Error("Invalid invoice pagination metadata.");
+      }
+
+      return {
+        data: data.data.map(mapInvoiceDtoToModel),
+        currentPage,
+        lastPage,
+        total,
+      };
     },
-    staleTime: 1000 * 60 * 5,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -96,6 +160,7 @@ export function useInvoicesCreate() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["invoicesByTenant"] });
+      void queryClient.invalidateQueries({ queryKey: ["invoices"] });
       void queryClient.invalidateQueries({ queryKey: ["allInvoices"] });
     },
   });
@@ -118,6 +183,7 @@ export function useInvoicesUpdate() {
       void queryClient.invalidateQueries({
         queryKey: ["statusInvoices"],
       });
+      void queryClient.invalidateQueries({ queryKey: ["invoices"] });
       void queryClient.invalidateQueries({ queryKey: ["allInvoices"] });
     },
   });

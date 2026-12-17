@@ -56,6 +56,7 @@ export function setup(query, initialSearch = "page=1", tenantId) {
         },
       }) };
       if (name === "./FormatCurrency") return { formatCurrency: (value) => `PHP ${value}` };
+      if (name === "./invoicePage.ts") return invoicePage;
       if (name === "./FormatTimestamp") return { __esModule: true, default: ({ timestamp }) => ({ type: "span", props: { children: timestamp } }) };
       if (name === "sonner") return { toast: { success: (message) => state.messages.push(message), error: (message) => state.messages.push(message) } };
       throw new Error(`Unexpected dependency: ${name}`);
@@ -70,6 +71,7 @@ export function setup(query, initialSearch = "page=1", tenantId) {
     exports,
     URLSearchParams,
     require: (name) => {
+      if (name === "react") return { useState: (initial) => [initial, () => {}] };
       if (name === "react/jsx-runtime") return jsxRuntime;
       if (name === "react-router-dom") return router;
       if (name === "./useInvoices") return {

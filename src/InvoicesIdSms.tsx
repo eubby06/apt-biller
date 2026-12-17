@@ -83,15 +83,19 @@ const App: React.FC = () => {
 
       <div className="w-full mx-auto p-6 bg-white border border-slate-200 rounded-xl shadow-sm">
         Hi {tenant.name}, mao ni ang bills for this month:{" "}
-        {formatCurrency(invoice.electricity_amount)}(
-        {invoice.curr_reading - invoice.prev_reading}kwh),{" "}
-        {formatCurrency(invoice.water_amount)}(water),{" "}
+        {formatCurrency(invoice.electricityAmount)}(
+        {invoice.currReading - invoice.prevReading}kwh),{" "}
+        {formatCurrency(invoice.waterAmount)}(water),{" "}
         {formatCurrency(tenant.rent_amount)}(rent),{" "}
-        {invoice.parking_amount
-          ? formatCurrency(invoice.parking_amount) + "(parking), "
+        {invoice.parkingAmount
+          ? formatCurrency(invoice.parkingAmount) + "(parking), "
           : ""}
-        {formatCurrency(getTenantInternetRate(settings, tenant.internet_plan))}
-        (net) and total is {formatCurrency(invoice.total)}. Thanks.
+        {tenant.internet_plan === "no_plan"
+          ? ""
+          : formatCurrency(
+              getTenantInternetRate(settings, tenant.internet_plan),
+            ) + "(net), "}
+        and total is {formatCurrency(invoice.total)}. Thanks.
       </div>
     </>
   );

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { invoicePageNumbers, parseInvoicePage } from "./invoicePage.ts";
+import type { PaginatedInvoices } from "./interfaces/invoice";
 
 export function useInvoicePagination(lastPage?: number) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -24,11 +25,11 @@ export function useInvoicePagination(lastPage?: number) {
   return { page, navigate };
 }
 
-export default function InvoicePagination({ page, lastPage, navigate }: {
-  page: number;
-  lastPage: number;
+export default function InvoicePagination({ invoices, navigate }: {
+  invoices: PaginatedInvoices<unknown>;
   navigate: (page: number) => void;
 }) {
+  const { currentPage: page, lastPage } = invoices;
   const numbers = invoicePageNumbers(page, lastPage);
   return (
     <nav aria-label="Invoice pages" className="flex flex-wrap items-center gap-2">

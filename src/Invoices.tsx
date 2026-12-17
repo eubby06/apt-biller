@@ -1,46 +1,88 @@
+import { useState } from "react";
 import Button from "./Button";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { useTenantInvoicePage } from "./useInvoices";
+import { useAllInvoices } from "./useInvoices";
+import type { InvoiceFilters } from "./interfaces/invoice";
 import { parseInvoicePage } from "./invoicePage.ts";
 import InvoicePagination, { useInvoicePagination } from "./InvoicePagination";
-import InvoiceTable from "./InvoiceTable";
+import InvoiceTable, { InvoiceFilterBox } from "./InvoiceTable";
 
 export default function Invoices() {
   const navigation = useNavigate();
   const { tenantId } = useParams<{ tenantId: string }>();
   const [searchParams] = useSearchParams();
   const page = parseInvoicePage(searchParams);
-  const { data, isLoading, isError, refetch } = useTenantInvoicePage(Number(tenantId), page);
+  const [filters, setFilters] = useState<InvoiceFilters>({});
+  const { data, isLoading, isError, isPlaceholderData, refetch } =
+    useAllInvoices(page, filters);
   const { navigate } = useInvoicePagination(data?.lastPage);
+
+  const handleStatusChange = (status: string) => {
+    navigate(1); // Always reset to page 1 when filters change
+    setFilters((prev) => ({
+      ...prev,
+      status: (status || null) as InvoiceFilters["status"],
+    }));
+  };
 
   if (isError) {
     return (
       <div role="alert" className="space-y-3">
         <p>Unable to load invoices.</p>
-        <button type="button" onClick={() => { void refetch(); }} className="rounded bg-indigo-600 px-4 py-2 text-white">
+        <button
+          type="button"
+          onClick={() => {
+            void refetch();
+          }}
+          className="rounded bg-indigo-600 px-4 py-2 text-white"
+        >
           Retry
         </button>
       </div>
     );
   }
-  if (isLoading || !data || data.currentPage !== page || page > data.lastPage) {
-    return <p role="status">Loading invoices...</p>;
+  if (
+    isLoading ||
+    !data ||
+    isPlaceholderData ||
+    data.currentPage !== page ||
+    page > data.lastPage
+  ) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        Loading profile...
+      </div>
+    );
   }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between pb-3">
         <h1 className="text-3xl">Invoices</h1>
-        <Button onClick={() => navigation(`/tenants/${tenantId}/invoices/create`)} variant="primary">
+        <Button
+          onClick={() => navigation(`/tenants/${tenantId}/invoices/create`)}
+          variant="primary"
+        >
           New Invoice
         </Button>
       </div>
-      {data.total === 0 ? <p>No invoices found.</p> : (
-        <>
-          <InvoiceTable invoices={data.items} mobileCards />
-          <InvoicePagination page={page} lastPage={data.lastPage} navigate={navigate} />
-        </>
-      )}
+
+      <div className="w-full mx-auto md:p-6 md:bg-white md:border md:border-slate-200 md:rounded-xl md:shadow-sm">
+        <div className="md:overflow-x-auto">
+          <InvoiceFilterBox
+            filters={filters}
+            handleStatusChange={handleStatusChange}
+          />
+          {data.total === 0 ? (
+            <p>No invoices found.</p>
+          ) : (
+            <>
+              <InvoiceTable invoices={data} mobileCards />
+              <InvoicePagination invoices={data} navigate={navigate} />
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

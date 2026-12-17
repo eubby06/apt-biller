@@ -4,7 +4,7 @@ import { containsText, findAll, row, setup } from "./allInvoicesTestUtils.mjs";
 
 test("navigates pages through URL parameters and preserves other parameters", () => {
   const app = setup((page) => ({
-    data: { items: [row(page)], currentPage: page, lastPage: 3, total: 21 },
+    data: { data: [row(page)], currentPage: page, lastPage: 3, total: 21 },
   }), "page=1&other=keep");
   let view = app.render();
   const button = (label) => findAll(view, (el) => el.type === "button" && containsText(el.props.children, label))[0];
@@ -26,7 +26,7 @@ test("navigates pages through URL parameters and preserves other parameters", ()
 
 test("replaces an out-of-range page with the last available page", () => {
   const app = setup((page) => ({
-    data: { items: [], currentPage: page, lastPage: 2, total: 11 },
+    data: { data: [], currentPage: page, lastPage: 2, total: 11 },
   }), "page=4");
   app.render();
   assert.equal(app.state.search.get("page"), "2");
@@ -35,7 +35,7 @@ test("replaces an out-of-range page with the last available page", () => {
 
 test("replaces an invalid page while preserving other parameters", () => {
   const app = setup((page) => ({
-    data: { items: [row(page)], currentPage: page, lastPage: 1, total: 1 },
+    data: { data: [row(page)], currentPage: page, lastPage: 1, total: 1 },
   }), "page=bad&other=keep");
   app.render();
   assert.equal(app.state.search.get("page"), "1");

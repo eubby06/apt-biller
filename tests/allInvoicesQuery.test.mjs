@@ -19,6 +19,7 @@ function hooks(api, invalidated = []) {
         INVOICES_PER_PAGE: 10,
         mapInvoicePage: (data, page) => ({ data, page, items: data.data }),
       };
+      if (name === "./interfaces/invoice") return { mapInvoiceDtoToModel: (invoice) => invoice };
       if (name === "@tanstack/react-query") return {
         useQuery: (options) => options,
         useMutation: (options) => options,
@@ -34,15 +35,28 @@ test("requests the selected page and keeps page-specific cache keys", async () =
   let request;
   const api = { get: async (url, config) => {
     request = { url, params: { ...config.params } };
-    return { data: { data: [] } };
+    return { data: { data: [], current_page: 2, last_page: 3, total: 21 } };
   } };
   const module = hooks(api);
-  const first = module.useAllInvoices(1);
-  const second = module.useAllInvoices(2);
+  const first = module.useAllInvoices(1, {});
+  const second = module.useAllInvoices(2, {});
   assert.notEqual(JSON.stringify(first.queryKey), JSON.stringify(second.queryKey));
   const result = await second.queryFn();
   assert.deepEqual(request, { url: "/invoices", params: { page: 2, per_page: 10 } });
-  assert.equal(result.page, 2);
+  assert.equal(result.currentPage, 2);
+  assert.equal(result.lastPage, 3);
+});
+
+test("reads nested Laravel metadata and rejects missing pagination metadata", async () => {
+  let response = { data: [], meta: { current_page: 2, last_page: 3, total: 21 } };
+  const module = hooks({ get: async () => ({ data: response }) });
+  const query = module.useAllInvoices(2, {});
+  const result = await query.queryFn();
+  assert.equal(result.currentPage, 2);
+  assert.equal(result.lastPage, 3);
+  assert.equal(result.total, 21);
+  response = { data: [] };
+  await assert.rejects(query.queryFn(), /Invalid invoice pagination metadata/);
 });
 
 test("tenant pagination requests the selected page and keeps tenant-specific cache keys", async () => {
@@ -66,11 +80,12 @@ test("tenant pagination requests the selected page and keeps tenant-specific cac
 test("surfaces request failures and invalidates invoice pages after mutations", async () => {
   const invalidated = [];
   const module = hooks({ get: async () => { throw new Error("offline"); } }, invalidated);
-  await assert.rejects(module.useAllInvoices(1).queryFn(), /offline/);
+  await assert.rejects(module.useAllInvoices(1, {}).queryFn(), /offline/);
   for (const mutation of [module.useInvoicesCreate(), module.useInvoicesUpdate(), module.useInvoicesRemove()]) {
     invalidated.length = 0;
     mutation.onSuccess();
     assert.ok(invalidated.some((key) => key[0] === "allInvoices"));
     assert.ok(invalidated.some((key) => key[0] === "invoicesByTenant"));
+    assert.ok(invalidated.some((key) => key[0] === "invoices"));
   }
 });

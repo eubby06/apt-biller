@@ -37,6 +37,21 @@ export function setup(query, initialSearch = "page=1", tenantId) {
       throw new Error(`Unexpected dependency: ${name}`);
     },
   });
+  const hookSource = readFileSync(new URL("../src/useInvoicePagination.ts", import.meta.url), "utf8");
+  const hookJs = ts.transpileModule(hookSource, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+  }).outputText;
+  const hookExports = {};
+  runInNewContext(hookJs, {
+    exports: hookExports,
+    URLSearchParams,
+    require: (name) => {
+      if (name === "react") return { useEffect: (callback) => callback() };
+      if (name === "react-router-dom") return router;
+      if (name === "./invoicePage.ts") return invoicePage;
+      throw new Error(`Unexpected dependency: ${name}`);
+    },
+  });
   const tableSource = readFileSync(new URL("../src/InvoiceTable.tsx", import.meta.url), "utf8");
   const tableJs = ts.transpileModule(tableSource, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
@@ -79,6 +94,7 @@ export function setup(query, initialSearch = "page=1", tenantId) {
         useTenantInvoicePage: (id, page) => state.query(page, id),
       };
       if (name === "./InvoicePagination") return { __esModule: true, ...paginationExports };
+      if (name === "./useInvoicePagination") return hookExports;
       if (name === "./InvoiceTable") return { __esModule: true, default: tableExports.default };
       if (name === "./Button") return { __esModule: true, default: ({ children }) => ({ type: "button", props: { children } }) };
       if (name === "./invoicePage.ts") return invoicePage;

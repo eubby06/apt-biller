@@ -4,7 +4,8 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAllInvoices } from "./useInvoices";
 import type { InvoiceFilters } from "./interfaces/invoice";
 import { parseInvoicePage } from "./invoicePage.ts";
-import InvoicePagination, { useInvoicePagination } from "./InvoicePagination";
+import InvoicePagination from "./InvoicePagination";
+import { useInvoicePagination } from "./useInvoicePagination";
 import InvoiceTable, { InvoiceFilterBox } from "./InvoiceTable";
 
 export default function Invoices() {

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import InvoicePagination, { useInvoicePagination } from "./InvoicePagination";
+import InvoicePagination from "./InvoicePagination";
+import { useInvoicePagination } from "./useInvoicePagination";
 import InvoiceTable, { InvoiceFilterBox } from "./InvoiceTable";
 import { useAllInvoices } from "./useInvoices";
 import type { InvoiceFilters } from "./interfaces/invoice";

@@ -39,7 +39,8 @@ test("tenant invoices use the shared table and request the selected tenant page"
       } };
       if (name === "./invoicePage.ts") return invoicePage;
       if (name === "./InvoiceTable") return { __esModule: true, default: InvoiceTable };
-      if (name === "./InvoicePagination") return { __esModule: true, default: InvoicePagination, useInvoicePagination: () => ({ navigate: () => {} }) };
+      if (name === "./InvoicePagination") return { __esModule: true, default: InvoicePagination };
+      if (name === "./useInvoicePagination") return { useInvoicePagination: () => ({ navigate: () => {} }) };
       if (name === "./Button") return () => null;
       throw new Error(`Unexpected dependency: ${name}`);
     },

@@ -1,29 +1,5 @@
-import { useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
-import { invoicePageNumbers, parseInvoicePage } from "./invoicePage.ts";
+import { invoicePageNumbers } from "./invoicePage.ts";
 import type { PaginatedInvoices } from "./interfaces/invoice";
-
-export function useInvoicePagination(lastPage?: number) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const page = parseInvoicePage(searchParams);
-
-  useEffect(() => {
-    const target = lastPage !== undefined && page > lastPage ? lastPage : page;
-    const values = searchParams.getAll("page");
-    if (values.length !== 1 || values[0] !== String(target)) {
-      const next = new URLSearchParams(searchParams);
-      next.set("page", String(target));
-      setSearchParams(next, { replace: true });
-    }
-  }, [lastPage, page, searchParams, setSearchParams]);
-
-  const navigate = (target: number) => {
-    const next = new URLSearchParams(searchParams);
-    next.set("page", String(target));
-    setSearchParams(next);
-  };
-  return { page, navigate };
-}
 
 export default function InvoicePagination({ invoices, navigate }: {
   invoices: PaginatedInvoices<unknown>;

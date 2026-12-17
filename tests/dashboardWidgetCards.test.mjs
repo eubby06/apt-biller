@@ -36,7 +36,7 @@ test("paid and unpaid invoice widgets retain their fields, colors and invoice na
   for (const color of ["green", "red"]) {
     const app = renderWidget("InvoiceWidget.tsx", {
       color, title: "Invoices",
-      invoices: [{ id: 1, invoice_number: "INV-1", tenant: { id: 5, name: "Alex" }, total: 2500, curr_date: "2026-11-07" }],
+      invoices: [{ id: 1, invoice_number: "INV-1", tenant_id: 5, tenant: { name: "Alex" }, total: 2500, curr_date: "2026-11-07" }],
     });
     const wrapper = findAll(app.page, (el) => el.type === "div")[0];
     assert.match(wrapper.props.className, new RegExp(`bg-${color}-500`));

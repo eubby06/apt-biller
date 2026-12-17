@@ -1,11 +1,11 @@
-import type { Invoice } from "./types";
+import type { InvoiceDTO } from "./interfaces/invoice";
 import { useNavigate } from "react-router-dom";
 import FormatTimestamp from "./FormatTimestamp";
 import { formatCurrency } from "./FormatCurrency";
 import { widgetColors, type WidgetColor } from "./widgetColors";
 
 interface InvoiceWidgetProps {
-  invoices: Invoice[];
+  invoices: InvoiceDTO[];
   title: string;
   color: WidgetColor;
 }
@@ -37,7 +37,7 @@ export default function InvoiceWidget({
               </tr>
             </thead>
             <tbody role="rowgroup" className="block space-y-3 md:table-row-group md:space-y-0">
-              {invoices.map((invoice: Invoice) => (
+              {invoices.map((invoice) => (
                 <tr key={invoice.id} role="row" className="flex flex-col gap-1 rounded-lg border border-white/30 bg-black/10 p-3 md:table-row md:border-0 md:bg-transparent md:p-0">
                   <td role="cell" className="break-words text-base font-bold md:hidden">
                     <span className="sr-only">Tenant: </span>
@@ -50,7 +50,7 @@ export default function InvoiceWidget({
                       className="min-h-11 cursor-pointer text-right underline md:min-h-0 md:text-left md:no-underline"
                       onClick={() => {
                         navigation(
-                          `/tenants/${invoice.tenant?.id}/invoices/${invoice.invoice_number}`,
+                          `/tenants/${invoice.tenant_id}/invoices/${invoice.invoice_number}`,
                         );
                       }}
                     >

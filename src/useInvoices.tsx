@@ -196,7 +196,7 @@ export function useInvoicesByStatus({
 }) {
   return useQuery({
     queryKey: ["statusInvoices", params.status],
-    queryFn: async (): Promise<Invoice[]> => {
+    queryFn: async (): Promise<InvoiceDTO[]> => {
       const response = await api.get("/invoices", {
         params: params,
       });

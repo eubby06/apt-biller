@@ -87,7 +87,7 @@ const App: React.FC = () => {
         {invoice.currReading - invoice.prevReading}kwh),{" "}
         {formatCurrency(invoice.waterAmount)}(water),{" "}
         {formatCurrency(tenant.rent_amount)}(rent),{" "}
-        {invoice.parkingAmount
+        {tenant.has_car
           ? formatCurrency(invoice.parkingAmount) + "(parking), "
           : ""}
         {tenant.internet_plan === "no_plan"

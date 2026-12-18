@@ -6,7 +6,7 @@ import ts from "typescript";
 import * as invoicePage from "../src/invoicePage.ts";
 import { containsText, findAll, row, setup } from "./allInvoicesTestUtils.mjs";
 
-test("tenant invoices use the shared table and request the selected tenant page", () => {
+test("tenant invoices pass the selected page to the shared table", () => {
   const source = readFileSync(new URL("../src/Invoices.tsx", import.meta.url), "utf8");
   const javascript = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
@@ -14,15 +14,12 @@ test("tenant invoices use the shared table and request the selected tenant page"
   const exports = {};
   const InvoiceTable = () => null;
   const InvoicePagination = () => null;
-  const invoice = {
-    invoice_number: "INV-1", tenant_id: 5, billing_month: "November",
-    prev_date: "2026-10-01", prev_reading: 10,
-    curr_date: "2026-11-01", curr_reading: 20, status: "pending", total: 1234.5,
-  };
+  const invoice = row(1, { tenantId: 5, prevReading: 10, total: 1234.5 });
   let request;
   runInNewContext(javascript, {
     exports,
     require: (name) => {
+      if (name === "react") return { useState: (initial) => [initial, () => {}] };
       if (name === "react/jsx-runtime") return {
         jsx: (type, props) => ({ type, props }),
         jsxs: (type, props) => ({ type, props }),
@@ -33,12 +30,12 @@ test("tenant invoices use the shared table and request the selected tenant page"
         useNavigate: () => () => {},
         useSearchParams: () => [new URLSearchParams("page=2")],
       };
-      if (name === "./useInvoices") return { useTenantInvoicePage: (tenantId, page) => {
-        request = { tenantId, page };
-        return { data: { items: [invoicePage.mapInvoiceRow({ ...invoice, id: 1 })], currentPage: 2, lastPage: 2, total: 11 } };
+      if (name === "./useInvoices") return { useAllInvoices: (page) => {
+        request = { page };
+        return { data: { data: [invoice], currentPage: 2, lastPage: 2, total: 11 } };
       } };
       if (name === "./invoicePage.ts") return invoicePage;
-      if (name === "./InvoiceTable") return { __esModule: true, default: InvoiceTable };
+      if (name === "./InvoiceTable") return { __esModule: true, default: InvoiceTable, InvoiceFilterBox: () => null };
       if (name === "./InvoicePagination") return { __esModule: true, default: InvoicePagination };
       if (name === "./useInvoicePagination") return { useInvoicePagination: () => ({ navigate: () => {} }) };
       if (name === "./Button") return () => null;
@@ -49,10 +46,10 @@ test("tenant invoices use the shared table and request the selected tenant page"
   assert.equal(table.props.mobileCards, true);
   assert.notEqual(table.props.showTenantDetails, true);
   assert.equal(table.props.invoices.data[0].tenantId, 5);
-  assert.equal(table.props.invoices.data[0].previousReading, 10);
-  assert.equal(table.props.invoices.data[0].totalAmount, 1234.5);
+  assert.equal(table.props.invoices.data[0].prevReading, 10);
+  assert.equal(table.props.invoices.data[0].total, 1234.5);
   assert.equal(table.props.invoices.currentPage, 2);
-  assert.deepEqual(request, { tenantId: 5, page: 2 });
+  assert.deepEqual(request, { page: 2 });
   const pagination = findAll(exports.default(), (el) => el.type === InvoicePagination)[0];
   assert.equal(pagination.props.invoices.currentPage, 2);
   assert.equal(pagination.props.invoices.lastPage, 2);
@@ -60,7 +57,7 @@ test("tenant invoices use the shared table and request the selected tenant page"
 
 test("tenant invoice cards show the tenant heading only on mobile", () => {
   const app = setup(() => ({ data: {
-    items: [row(1, { tenantName: "Alex" })], currentPage: 1, lastPage: 1, total: 1,
+    data: [row(1, { tenant: { name: "Alex" } })], currentPage: 1, lastPage: 1, total: 1,
   } }), "page=1", 5);
   const page = app.render();
   const table = findAll(page, (el) => el.type === "table")[0];
@@ -89,15 +86,12 @@ test("the tenant invoice table displays formatted totals including zero and unav
       if (name === "react-router-dom") return { useNavigate: () => () => {} };
       if (name === "./useInvoices") return { useInvoicesRemove: () => ({}) };
       if (name === "./FormatCurrency") return { formatCurrency: (value) => `PHP ${value}` };
-      if (name === "./invoicePage.ts") return invoicePage;
       if (name === "./FormatTimestamp") return { __esModule: true, default: () => null };
       if (name === "sonner") return { toast: {} };
       throw new Error(`Unexpected dependency: ${name}`);
     },
   });
-  const invoices = [1234.5, 0, null].map((total, index) =>
-    invoicePage.mapInvoiceRow({ id: index + 1, invoice_number: `INV-${index}`, total }),
-  );
+  const invoices = [1234.5, 0, null].map((total, index) => row(index + 1, { total }));
   const table = exports.default({ invoices: { data: invoices, currentPage: 1, lastPage: 1, total: 3 } });
   assert.equal(containsText(table, "Total Amount"), true);
   const rows = findAll(table, (el) => el.type === "tr").slice(1);

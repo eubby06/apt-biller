@@ -126,7 +126,10 @@ const App: React.FC = () => {
         </div>
 
         <div className="md:overflow-x-auto">
-          <table role="table" className="block w-full text-left text-sm text-slate-600 md:table md:min-w-max md:border-collapse md:bg-white">
+          <table
+            role="table"
+            className="block w-full text-left text-sm text-slate-600 md:table md:min-w-max md:border-collapse md:bg-white"
+          >
             <thead className="hidden md:table-header-group bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <tr>
                 <th scope="col" className="px-6 py-3.5">
@@ -142,17 +145,24 @@ const App: React.FC = () => {
                   Due Date
                 </th>
                 <th scope="col" className="px-6 py-3.5">
-                  Is Billed
+                  Status
                 </th>
                 <th scope="col" className="px-6 py-3.5 text-right">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody role="rowgroup" className="block space-y-2 md:table-row-group md:space-y-0 md:divide-y md:divide-slate-100">
+            <tbody
+              role="rowgroup"
+              className="block space-y-2 md:table-row-group md:space-y-0 md:divide-y md:divide-slate-100"
+            >
               {filteredTenants.length === 0 && hasActiveFilters ? (
                 <tr role="row" className="block md:table-row">
-                  <td role="cell" colSpan={6} className="block px-6 py-8 text-center md:table-cell">
+                  <td
+                    role="cell"
+                    colSpan={6}
+                    className="block px-6 py-8 text-center md:table-cell"
+                  >
                     <p className="mb-4 text-slate-600">
                       No tenants match your filters.
                     </p>
@@ -171,25 +181,51 @@ const App: React.FC = () => {
               ) : (
                 filteredTenants.map((tenant: Tenant) => {
                   const almostDue = isAlmostDue(tenant.move_in_date);
+                  const statusBackground = tenant.is_invoice_created
+                    ? "bg-green-50"
+                    : "bg-red-50";
                   return (
                     <tr
                       key={tenant.id}
                       role="row"
-                      className="block rounded-xl border border-slate-200 bg-white shadow-sm md:table-row md:rounded-none md:border-0 md:shadow-none md:hover:bg-slate-50/70"
+                      className={
+                        statusBackground +
+                        " block rounded-xl border border-slate-200 shadow-sm md:table-row md:rounded-none md:border-0 md:shadow-none md:hover:bg-slate-50/70"
+                      }
                     >
-                      <td role="cell" className="flex items-start justify-between gap-3 rounded-t-lg bg-slate-800 px-4 py-2 text-right text-white md:hidden">
-                        <span className="text-xs font-medium uppercase">Name</span>
-                        <span className="min-w-0 break-words text-base font-bold">{tenant.name}</span>
+                      <td
+                        role="cell"
+                        className="flex items-start justify-between gap-3 rounded-t-lg bg-slate-800 px-4 py-2 text-right text-white md:hidden"
+                      >
+                        <span className="text-xs font-medium uppercase">
+                          Name
+                        </span>
+                        <span className="min-w-0 break-words text-base font-bold">
+                          {tenant.name}
+                        </span>
                       </td>
-                      <td role="cell" className="flex justify-between gap-3 px-4 py-0.5 font-semibold text-slate-900 md:table-cell md:px-6 md:py-4">
-                        <span className="text-xs font-medium uppercase text-slate-500 md:hidden">ID</span>
+                      <td
+                        role="cell"
+                        className="flex justify-between gap-3 px-4 py-0.5 font-semibold text-slate-900 md:table-cell md:px-6 md:py-4"
+                      >
+                        <span className="text-xs font-medium uppercase text-slate-500 md:hidden">
+                          ID
+                        </span>
                         {tenant.id}
                       </td>
-                      <td role="cell" className="hidden px-6 py-4 font-semibold text-slate-900 md:table-cell">
+                      <td
+                        role="cell"
+                        className="hidden px-6 py-4 font-semibold text-slate-900 md:table-cell"
+                      >
                         {tenant.name}
                       </td>
-                      <td role="cell" className="flex justify-between gap-3 px-4 py-0.5 font-semibold text-slate-900 md:table-cell md:px-6 md:py-4">
-                        <span className="text-xs font-medium uppercase text-slate-500 md:hidden">Unit #</span>
+                      <td
+                        role="cell"
+                        className="flex justify-between gap-3 px-4 py-0.5 font-semibold text-slate-900 md:table-cell md:px-6 md:py-4"
+                      >
+                        <span className="text-xs font-medium uppercase text-slate-500 md:hidden">
+                          Unit #
+                        </span>
                         {tenant.unit}
                       </td>
                       <td
@@ -198,16 +234,32 @@ const App: React.FC = () => {
                           almostDue ? "text-red-600" : "text-slate-900"
                         }`}
                       >
-                        <span className="shrink-0 text-left text-xs font-medium uppercase text-slate-500 md:hidden">Due Date</span>
+                        <span className="shrink-0 text-left text-xs font-medium uppercase text-slate-500 md:hidden">
+                          Due Date
+                        </span>
                         {almostDue === null
                           ? `Invalid due date: ${tenant.move_in_date}`
                           : getDueDate(tenant.move_in_date)}{" "}
                       </td>
-                      <td role="cell" className="flex justify-between gap-3 px-4 py-0.5 font-semibold text-slate-900 md:table-cell md:px-6 md:py-4">
-                        <span className="text-xs font-medium uppercase text-slate-500 md:hidden">Is Billed</span>
-                        {tenant.is_invoice_created ? "Yes" : "No"}
+                      <td
+                        role="cell"
+                        className="flex justify-between gap-3 px-4 py-0.5 font-semibold text-slate-900 md:table-cell md:px-6 md:py-4"
+                      >
+                        <span className="text-xs font-medium uppercase text-slate-500 md:hidden">
+                          Status
+                        </span>
+                        {tenant.is_invoice_created ? (
+                          <p className="text-green-500">Invoice Created</p>
+                        ) : (
+                          <p className="text-red-500">
+                            Require Invoice Creation
+                          </p>
+                        )}
                       </td>
-                      <td role="cell" className="border-t border-slate-100 px-4 text-right md:border-0 md:px-6 md:py-4">
+                      <td
+                        role="cell"
+                        className="border-t border-slate-100 px-4 text-right md:border-0 md:px-6 md:py-4"
+                      >
                         <button
                           type="button"
                           onClick={() => {

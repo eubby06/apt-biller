@@ -3,19 +3,44 @@ import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { formatCurrency } from "./FormatCurrency";
 import FormatTimestamp from "./FormatTimestamp";
-import { mapInvoiceRow, type InvoiceRow } from "./invoicePage.ts";
-import type {
-  Invoice,
-  PaginatedInvoices,
-  InvoiceFilters,
-} from "./interfaces/invoice";
+import type { PaginatedInvoices, InvoiceFilters } from "./interfaces/invoice";
 import { useInvoicesRemove } from "./useInvoices";
 
 interface InvoiceTableProps {
-  invoices: PaginatedInvoices<Invoice | InvoiceRow>;
+  invoices: PaginatedInvoices;
   showTenantDetails?: boolean;
   mobileCards?: boolean;
   onDeleted?: () => void;
+}
+
+function text(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value : null;
+}
+
+function amount(value: unknown): number | null {
+  if (
+    typeof value !== "number" &&
+    (typeof value !== "string" || !value.trim())
+  ) {
+    return null;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function date(value: unknown): string | null {
+  const parsed = text(value);
+  return parsed && Number.isFinite(Date.parse(parsed)) ? parsed : null;
+}
+
+function tenantId(value: unknown): number | null {
+  const parsed =
+    typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value;
+  return typeof parsed === "number" &&
+    Number.isSafeInteger(parsed) &&
+    parsed > 0
+    ? parsed
+    : null;
 }
 
 export function InvoiceFilterBox({
@@ -171,36 +196,36 @@ export default function InvoiceTable({
             : "divide-y divide-slate-100"
         }
       >
-        {invoices.data.map((item) => {
-          const invoice =
-            "billingPeriod" in item
-              ? item
-              : mapInvoiceRow({
-                  id: item.id,
-                  invoice_number: item.invoiceNumber,
-                  tenant_id: item.tenantId,
-                  tenant: item.tenant,
-                  billing_month: item.billingMonth,
-                  total: item.total,
-                  prev_date: item.prevDate,
-                  prev_reading: item.prevReading,
-                  curr_date: item.currDate,
-                  curr_reading: item.currReading,
-                  status: item.status,
-                });
-          const { invoiceNumber, tenantId } = invoice;
+        {invoices.data.map((invoice) => {
+          const id: unknown = invoice.id;
+          if (
+            !(
+              (typeof id === "number" && Number.isSafeInteger(id)) ||
+              (typeof id === "string" && id.trim())
+            )
+          ) {
+            throw new Error("Invalid invoice identifier.");
+          }
+          const invoiceNumber = text(invoice.invoiceNumber);
+          const invoiceTenantId =
+            tenantId(invoice.tenantId) ?? tenantId(invoice.tenant?.id);
+          const total = amount(invoice.total);
+          const prevDate = date(invoice.prevDate);
+          const currDate = date(invoice.currDate);
           const invoicePath =
-            invoiceNumber && tenantId
-              ? `/tenants/${tenantId}/invoices/${encodeURIComponent(invoiceNumber)}`
+            invoiceNumber && invoiceTenantId
+              ? `/tenants/${invoiceTenantId}/invoices/${encodeURIComponent(invoiceNumber)}`
               : null;
+          const statusBackground =
+            invoice.status === "paid" ? "bg-green-50" : "bg-red-50";
           return (
             <tr
-              key={invoice.id}
+              key={id}
               role={mobileCards ? "row" : undefined}
               className={
                 mobileCards
-                  ? "block rounded-xl border border-slate-200 bg-white shadow-sm md:table-row md:rounded-none md:border-0 md:shadow-none md:hover:bg-slate-50/70"
-                  : "hover:bg-slate-50/70 transition-colors duration-150"
+                  ? `block rounded-xl border border-slate-200 ${statusBackground} shadow-sm md:table-row md:rounded-none md:border-0 md:shadow-none md:hover:bg-slate-50/70`
+                  : `${statusBackground} hover:bg-slate-50/70 transition-colors duration-150`
               }
             >
               <InvoiceCell
@@ -217,24 +242,22 @@ export default function InvoiceTable({
                   hideOnDesktop={!showTenantDetails}
                   emphasize
                 >
-                  {invoice.tenantName ?? "Not available"}
+                  {text(invoice.tenant?.name) ?? "Not available"}
                 </InvoiceCell>
               )}
               <InvoiceCell label="Billing Month" mobileCards={mobileCards}>
-                {invoice.billingPeriod ?? "Not available"}
+                {text(invoice.billingMonth) ?? "Not available"}
               </InvoiceCell>
               <InvoiceCell label="Total Amount" mobileCards={mobileCards}>
-                {invoice.totalAmount === null
-                  ? "Not available"
-                  : formatCurrency(invoice.totalAmount)}
+                {total === null ? "Not available" : formatCurrency(total)}
               </InvoiceCell>
               <InvoiceCell
                 label="Prev Date"
                 mobileCards={mobileCards}
                 hideOnMobile
               >
-                {invoice.previousDate ? (
-                  <FormatTimestamp timestamp={invoice.previousDate} />
+                {prevDate ? (
+                  <FormatTimestamp timestamp={prevDate} />
                 ) : (
                   "Not available"
                 )}
@@ -244,15 +267,15 @@ export default function InvoiceTable({
                 mobileCards={mobileCards}
                 hideOnMobile
               >
-                {invoice.previousReading ?? "Not available"}
+                {amount(invoice.prevReading) ?? "Not available"}
               </InvoiceCell>
               <InvoiceCell
                 label="Curr Date"
                 mobileCards={mobileCards}
                 hideOnMobile
               >
-                {invoice.currentDate ? (
-                  <FormatTimestamp timestamp={invoice.currentDate} />
+                {currDate ? (
+                  <FormatTimestamp timestamp={currDate} />
                 ) : (
                   "Not available"
                 )}
@@ -262,10 +285,22 @@ export default function InvoiceTable({
                 mobileCards={mobileCards}
                 hideOnMobile
               >
-                {invoice.currentReading ?? "Not available"}
+                {amount(invoice.currReading) ?? "Not available"}
               </InvoiceCell>
               <InvoiceCell label="Status" mobileCards={mobileCards}>
-                {invoice.paymentStatus ?? "Not available"}
+                {text(invoice.status) ? (
+                  <span
+                    className={`px-2 py-1 rounded ${
+                      invoice.status === "paid"
+                        ? "text-green-500"
+                        : "text-red-500"
+                    }`}
+                  >
+                    {text(invoice.status.toUpperCase())}
+                  </span>
+                ) : (
+                  "Not available"
+                )}
               </InvoiceCell>
               <td
                 role={mobileCards ? "cell" : undefined}

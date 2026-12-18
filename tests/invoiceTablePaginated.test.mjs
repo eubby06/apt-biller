@@ -4,7 +4,6 @@ import test from "node:test";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { mapInvoiceDtoToModel } from "../src/interfaces/invoice.ts";
-import * as invoicePage from "../src/invoicePage.ts";
 import { containsText, findAll, row } from "./allInvoicesTestUtils.mjs";
 
 function render(invoices) {
@@ -22,7 +21,6 @@ function render(invoices) {
         jsxs: (type, props) => typeof type === "function" ? type(props) : { type, props },
       };
       if (name === "react-router-dom") return { useNavigate: () => (path) => navigations.push(path) };
-      if (name === "./invoicePage.ts") return invoicePage;
       if (name === "./useInvoices") return { useInvoicesRemove: () => ({}) };
       if (name === "./FormatCurrency") return { formatCurrency: (value) => `PHP ${value}` };
       if (name === "./FormatTimestamp") return { __esModule: true, default: ({ timestamp }) => ({ type: "span", props: { children: timestamp } }) };
@@ -48,8 +46,18 @@ test("renders a PaginatedInvoices model with the actual total and working action
   assert.deepEqual(app.navigations, ["/tenants/3/invoices/INV-7/edit"]);
 });
 
-test("retains support for the tenant page's validated rows", () => {
-  const app = render({ data: [row(1, { totalAmount: 0 })], currentPage: 1, lastPage: 1, total: 1 });
+test("renders zero and unavailable fields with the shared invoice model", () => {
+  const app = render({ data: [row(1, { total: 0 }), row(2, { total: null, invoiceNumber: null, tenantId: null })], currentPage: 1, lastPage: 1, total: 2 });
   assert.equal(containsText(app.page, "PHP 0"), true);
   assert.equal(containsText(app.page, "Alex"), true);
+  assert.equal(containsText(app.page, "Not available"), true);
+  const buttons = findAll(app.page, (el) => el.type === "button" && el.props.children === "SMS");
+  assert.equal(buttons[1].props.disabled, true);
+});
+
+test("uses the invoice status for row background colors", () => {
+  const app = render({ data: [row(1, { status: "paid" }), row(2, { status: "unpaid" })], currentPage: 1, lastPage: 1, total: 2 });
+  const rows = findAll(app.page, (el) => el.type === "tr").slice(1);
+  assert.match(rows[0].props.className, /bg-green-50/);
+  assert.match(rows[1].props.className, /bg-red-50/);
 });

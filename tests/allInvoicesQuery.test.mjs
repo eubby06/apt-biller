@@ -17,7 +17,6 @@ function hooks(api, invalidated = []) {
       if (name === "./api") return api;
       if (name === "./invoicePage.ts") return {
         INVOICES_PER_PAGE: 10,
-        mapInvoicePage: (data, page) => ({ data, page, items: data.data }),
       };
       if (name === "./interfaces/invoice") return { mapInvoiceDtoToModel: (invoice) => invoice };
       if (name === "@tanstack/react-query") return {
@@ -57,24 +56,6 @@ test("reads nested Laravel metadata and rejects missing pagination metadata", as
   assert.equal(result.total, 21);
   response = { data: [] };
   await assert.rejects(query.queryFn(), /Invalid invoice pagination metadata/);
-});
-
-test("tenant pagination requests the selected page and keeps tenant-specific cache keys", async () => {
-  let request;
-  const api = { get: async (url, config) => {
-    request = { url, params: { ...config.params } };
-    return { data: { data: [{ invoiceNumber: "INV-1" }] } };
-  } };
-  const module = hooks(api);
-  const first = module.useTenantInvoicePage(5, 1);
-  const second = module.useTenantInvoicePage(5, 2);
-  const otherTenant = module.useTenantInvoicePage(6, 2);
-  assert.notEqual(JSON.stringify(first.queryKey), JSON.stringify(second.queryKey));
-  assert.notEqual(JSON.stringify(second.queryKey), JSON.stringify(otherTenant.queryKey));
-  const result = await second.queryFn();
-  assert.deepEqual(request, { url: "/invoices", params: { tenant_id: 5, page: 2, per_page: 10 } });
-  assert.equal(result.items[0].tenantId, 5);
-  assert.equal(module.useTenantInvoicePage(0, 1).enabled, false);
 });
 
 test("surfaces request failures and invalidates invoice pages after mutations", async () => {

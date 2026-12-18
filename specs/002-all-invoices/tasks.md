@@ -29,7 +29,7 @@ T001 and end-to-end verification remain outstanding.
 
 - [X] T002 [P] Add failing DTO and pagination-envelope mapping tests, including malformed metadata, missing display values, zero amount, numeric strings, duplicate IDs, and preserved ordering in `tests/invoicePage.test.mjs`.
 - [X] T003 [P] Add failing query tests for authenticated request parameters, per-page query keys, errors, and create/update/delete invalidation without breaking existing invalidations in `tests/allInvoicesQuery.test.mjs`.
-- [X] T004 Implement typed response validation and mapping in `src/invoicePage.ts`, applying [data-model.md](./data-model.md) constraints for `InvoiceDTO.id`, `InvoiceDTO.invoice_number`, `InvoiceDTO.billing_month`, `InvoiceDTO.total`, `InvoiceDTO.status`, `InvoiceDTO.tenant`, `InvoiceRow.id`, `InvoiceRow.invoiceNumber`, `InvoiceRow.tenantName`, `InvoiceRow.billingPeriod`, `InvoiceRow.totalAmount`, `InvoiceRow.paymentStatus`, `InvoicePage.items`, `InvoicePage.currentPage`, `InvoicePage.lastPage`, and `InvoicePage.total`.
+- [X] T004 Implement invoice mapping and pagination metadata validation in `src/interfaces/invoice.ts` and `src/useInvoices.tsx`, applying [data-model.md](./data-model.md) constraints for `InvoiceDTO.id`, `InvoiceDTO.invoice_number`, `InvoiceDTO.billing_month`, `InvoiceDTO.total`, `InvoiceDTO.status`, `InvoiceDTO.tenant`, `Invoice.id`, `Invoice.invoiceNumber`, `Invoice.tenant.name`, `Invoice.billingMonth`, `Invoice.total`, `Invoice.status`, `PaginatedInvoices.data`, `PaginatedInvoices.currentPage`, `PaginatedInvoices.lastPage`, and `PaginatedInvoices.total`.
 - [X] T005 Implement the paginated TanStack Query using the shared Axios client and add all-invoice cache invalidation for create, update, and delete in `src/useInvoices.tsx`; preserve existing invoice query behavior.
 
 **Checkpoint**: A validated page can be requested, mapped, and refreshed
@@ -62,7 +62,7 @@ Previous, Next, page numbers, direct URLs, reload, and browser back/forward.
 
 - [X] T011 [P] [US2] Add failing tests for page parameter parsing, invalid or duplicate values, bounds, and bounded page-number selection in `tests/invoicePageNavigation.test.mjs`.
 - [X] T012 [P] [US2] Add failing UI tests for Previous, Next, page numbers, boundary controls, URL/history synchronization, and recovery after the page count shrinks in `tests/allInvoicesPagination.test.mjs`.
-- [X] T013 [US2] Implement URL page parsing and bounded page-number helpers in `src/invoicePage.ts` according to page selection and `InvoicePage.currentPage`, `InvoicePage.lastPage`, and `InvoicePage.total` in [data-model.md](./data-model.md).
+- [X] T013 [US2] Implement URL page parsing and bounded page-number helpers in `src/invoicePage.ts` according to page selection and `PaginatedInvoices.currentPage`, `PaginatedInvoices.lastPage`, and `PaginatedInvoices.total` in [data-model.md](./data-model.md).
 - [X] T014 [US2] Connect React Router search params, query page selection, bounded pagination controls, normalization, and out-of-range recovery in `src/AllInvoices.tsx`.
 
 **Checkpoint**: Every invoice is reachable once for an unchanged collection,

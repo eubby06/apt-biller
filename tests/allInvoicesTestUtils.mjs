@@ -90,12 +90,11 @@ export function setup(query, initialSearch = "page=1", tenantId) {
       if (name === "react/jsx-runtime") return jsxRuntime;
       if (name === "react-router-dom") return router;
       if (name === "./useInvoices") return {
-        useAllInvoices: (page) => state.query(page),
-        useTenantInvoicePage: (id, page) => state.query(page, id),
+        useAllInvoices: (page, filters) => state.query(page, filters),
       };
       if (name === "./InvoicePagination") return { __esModule: true, ...paginationExports };
       if (name === "./useInvoicePagination") return hookExports;
-      if (name === "./InvoiceTable") return { __esModule: true, default: tableExports.default };
+      if (name === "./InvoiceTable") return { __esModule: true, ...tableExports };
       if (name === "./Button") return { __esModule: true, default: ({ children }) => ({ type: "button", props: { children } }) };
       if (name === "./invoicePage.ts") return invoicePage;
       if (name === "./FormatCurrency") return { formatCurrency: (value) => `PHP ${value}` };
@@ -125,9 +124,9 @@ export function containsText(element, text) {
 
 export function row(id, overrides = {}) {
   return {
-    id, invoiceNumber: `INV-${id}`, tenantName: "Alex", billingPeriod: "November",
-    totalAmount: 0, paymentStatus: "pending", tenantId: 7,
-    previousDate: "2026-10-01", previousReading: 12,
-    currentDate: "2026-11-01", currentReading: 13, ...overrides,
+    id, invoiceNumber: `INV-${id}`, tenant: { name: "Alex" }, billingMonth: "November",
+    total: 0, status: "unpaid", tenantId: 7,
+    prevDate: "2026-10-01", prevReading: 12,
+    currDate: "2026-11-01", currReading: 13, ...overrides,
   };
 }

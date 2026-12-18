@@ -19,6 +19,7 @@ export interface InvoiceDTO {
   total: number;
   status: "paid" | "unpaid" | "overdue";
   tenant?: {
+    id?: number;
     name: string;
     unit: number;
     total_heads: number;
@@ -52,6 +53,7 @@ export interface Invoice {
   dueDate: string;
   status: "paid" | "unpaid" | "overdue";
   tenant?: {
+    id?: number;
     name: string;
     unit: number;
     totalHeads: number;
@@ -103,6 +105,7 @@ export function mapInvoiceDtoToModel(dto: InvoiceDTO): Invoice {
     status: dto.status,
     tenant: dto.tenant
       ? {
+          id: dto.tenant.id,
           name: dto.tenant.name,
           unit: dto.tenant.unit,
           totalHeads: dto.tenant.total_heads,

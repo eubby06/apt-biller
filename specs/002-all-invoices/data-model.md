@@ -19,39 +19,39 @@ the response.
 | `InvoiceDTO.prev_reading`, `InvoiceDTO.curr_reading` | Finite number or finite numeric string, or unavailable. |
 
 Unavailable or malformed display values map to a placeholder, not a fabricated
-value; an invalid or duplicate row identifier fails the page explicitly.
+value; an invalid row identifier fails explicitly.
 Whether numeric strings or missing fields occur in the live API must be
 confirmed during contract verification. Other invoice attributes are not
 required by this screen.
 
-## InvoiceRow
+## Invoice
 
 | Field | Contract |
 |-------|----------|
-| `InvoiceRow.id` | Stable unique key from `InvoiceDTO.id`. |
-| `InvoiceRow.invoiceNumber` | Invoice number or null. |
-| `InvoiceRow.tenantName` | Tenant name or null. |
-| `InvoiceRow.billingPeriod` | Billing period or null. |
-| `InvoiceRow.totalAmount` | Finite number or null; format only non-null values using the existing currency helper. |
-| `InvoiceRow.paymentStatus` | Nonempty service status or null. |
-| `InvoiceRow.tenantId` | Positive tenant identifier or null, used for SMS and Edit navigation. |
-| `InvoiceRow.previousDate`, `InvoiceRow.currentDate` | Reading dates or null. |
-| `InvoiceRow.previousReading`, `InvoiceRow.currentReading` | Finite readings or null. |
+| `Invoice.id` | Stable unique key from `InvoiceDTO.id`. |
+| `Invoice.invoiceNumber` | Invoice number; unavailable values display a placeholder. |
+| `Invoice.tenant.name` | Tenant name; unavailable values display a placeholder. |
+| `Invoice.billingMonth` | Billing period; unavailable values display a placeholder. |
+| `Invoice.total` | Amount displayed using the existing currency helper; zero is valid. |
+| `Invoice.status` | Payment status; unavailable values display a placeholder. |
+| `Invoice.tenantId` | Tenant identifier used for SMS and Edit navigation. |
+| `Invoice.prevDate`, `Invoice.currDate` | Reading dates; unavailable values display a placeholder. |
+| `Invoice.prevReading`, `Invoice.currReading` | Readings; unavailable values display a placeholder. |
 
-The row has no due-date field. Delete uses the existing invoice mutation;
+No due-date column is shown. Delete uses the existing invoice mutation;
 SMS and Edit navigate to the corresponding tenant invoice screens.
 
-## InvoicePage
+## PaginatedInvoices
 
 | Field | Contract |
 |-------|----------|
-| `InvoicePage.items` | Ordered list of at most 10 mapped invoice rows. |
-| `InvoicePage.currentPage` | Positive integer reported by the service for the requested page. |
-| `InvoicePage.lastPage` | Positive integer, including 1 for an empty collection. |
-| `InvoicePage.total` | Nonnegative integer total across all pages. |
+| `PaginatedInvoices.data` | Ordered list of mapped invoices. |
+| `PaginatedInvoices.currentPage` | Positive integer reported by the service for the requested page. |
+| `PaginatedInvoices.lastPage` | Positive integer, including 1 for an empty collection. |
+| `PaginatedInvoices.total` | Nonnegative integer total across all pages. |
 
-Reject invalid/missing metadata and inconsistent counts rather than presenting
-success-shaped empty results. An out-of-range request can return an empty page
+Reject invalid/missing pagination metadata rather than presenting success-shaped
+empty results. An out-of-range request can return an empty page
 with `current_page` greater than `last_page`; use `last_page` to recover.
 
 ## Page selection state

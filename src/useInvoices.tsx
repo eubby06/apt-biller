@@ -7,7 +7,7 @@ import {
 import api from "./api";
 import type { InvoiceFormData } from "./types";
 import type { Invoice } from "./interfaces/invoice";
-import { INVOICES_PER_PAGE, mapInvoicePage } from "./invoicePage.ts";
+import { INVOICES_PER_PAGE } from "./invoicePage.ts";
 import { mapInvoiceDtoToModel } from "./interfaces/invoice";
 import type {
   InvoiceDTO,
@@ -77,24 +77,6 @@ export function useAllInvoices(page: number, filters: InvoiceFilters) {
       };
     },
     placeholderData: keepPreviousData,
-  });
-}
-
-export function useTenantInvoicePage(id: number, page: number) {
-  return useQuery({
-    queryKey: ["invoicesByTenant", id, page, INVOICES_PER_PAGE],
-    queryFn: async () => {
-      const response = await api.get<unknown>("/invoices", {
-        params: { tenant_id: id, page, per_page: INVOICES_PER_PAGE },
-      });
-      const result = mapInvoicePage(response.data, page);
-      return {
-        ...result,
-        items: result.items.map((invoice) => ({ ...invoice, tenantId: id })),
-      };
-    },
-    enabled: !!id,
-    staleTime: 1000 * 60 * 5,
   });
 }
 

@@ -3,10 +3,10 @@ import test from "node:test";
 import { containsText, findAll, row, setup } from "./allInvoicesTestUtils.mjs";
 
 test("shows invoice fields across tenants in source order without due dates", () => {
-  const invoices = [row(2), row(1, { tenantName: "Jordan", invoiceNumber: null })];
+  const invoices = [row(2), row(1, { tenant: { name: "Jordan" }, invoiceNumber: null })];
   const app = setup(() => ({ data: { data: invoices, currentPage: 1, lastPage: 1, total: 2 } }));
   const page = app.render();
-  for (const value of ["Alex", "Jordan", "INV-2", "November", "PHP 0", "pending", "Not available"]) {
+  for (const value of ["Alex", "Jordan", "INV-2", "November", "PHP 0", "unpaid", "Not available"]) {
     assert.equal(containsText(page, value), true, value);
   }
   assert.equal(containsText(page, "Due"), false);
@@ -18,7 +18,7 @@ test("shows invoice fields across tenants in source order without due dates", ()
 
 test("uses labelled stacked rows on mobile and the table layout on desktop", () => {
   const app = setup(() => ({ data: {
-    data: [row(3, { totalAmount: 1250, previousReading: 0 })],
+    data: [row(3, { total: 1250, prevReading: 0 })],
     currentPage: 1, lastPage: 1, total: 1,
   } }));
   const page = app.render();
@@ -32,7 +32,7 @@ test("uses labelled stacked rows on mobile and the table layout on desktop", () 
   for (const index of [0, 4, 5, 6, 7]) {
     assert.match(cells[index].props.className, /^hidden .*md:table-cell/);
   }
-  for (const [index, label, value] of [[1, "Tenant", "Alex"], [2, "Billing Month", "November"], [3, "Total Amount", "PHP 1250"], [8, "Status", "pending"]]) {
+  for (const [index, label, value] of [[1, "Tenant", "Alex"], [2, "Billing Month", "November"], [3, "Total Amount", "PHP 1250"], [8, "Status", "unpaid"]]) {
     assert.match(cells[index].props.className, /^flex /);
     assert.equal(containsText(cells[index], label), true, label);
     assert.equal(containsText(cells[index], value), true, value);

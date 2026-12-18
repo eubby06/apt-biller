@@ -87,10 +87,15 @@ export function useInvoicesByTenantId(id: number) {
 
     // 2. Pass the id into your Axios URL
     queryFn: async (): Promise<Invoice[]> => {
-      const response = await api.get("/invoices", {
+      const { data } = await api.get("/invoices", {
         params: { tenant_id: id },
       });
-      return response.data.data;
+
+      if (!data || !Array.isArray(data.data)) {
+        throw new Error("Invalid invoice response.");
+      }
+
+      return data.data.map(mapInvoiceDtoToModel);
     },
 
     staleTime: 1000 * 60 * 5, // Cache individual profiles for 5 minutes
@@ -107,8 +112,13 @@ export function useInvoicesById(invoiceNumber: string) {
 
     // 2. Pass the id into your Axios URL
     queryFn: async (): Promise<Invoice> => {
-      const response = await api.get(`/invoices/${invoiceNumber}`);
-      return response.data.data;
+      const { data } = await api.get(`/invoices/${invoiceNumber}`);
+
+      if (!data) {
+        throw new Error("Invalid invoice response.");
+      }
+
+      return mapInvoiceDtoToModel(data.data);
     },
 
     staleTime: 1000 * 60 * 5, // Cache individual profiles for 5 minutes

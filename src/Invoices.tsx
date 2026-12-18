@@ -13,7 +13,9 @@ export default function Invoices() {
   const { tenantId } = useParams<{ tenantId: string }>();
   const [searchParams] = useSearchParams();
   const page = parseInvoicePage(searchParams);
-  const [filters, setFilters] = useState<InvoiceFilters>({});
+  const [filters, setFilters] = useState<InvoiceFilters>({
+    tenant_id: Number(tenantId),
+  });
   const { data, isLoading, isError, isPlaceholderData, refetch } =
     useAllInvoices(page, filters);
   const { navigate } = useInvoicePagination(data?.lastPage);

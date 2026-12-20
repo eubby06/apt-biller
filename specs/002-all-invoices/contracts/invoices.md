@@ -10,7 +10,9 @@ response and backend behavior before implementation is considered complete.
 
 - Use the existing authenticated Axios client and its configured base URL.
 - `page` is a positive integer; `per_page` requests 10 results.
-- Do not send tenant or status filters for this listing.
+- The All Invoices view may send `status` and `billing_month`; the
+  tenant-specific view also sends `tenant_id`. `billing_month` is `YYYY-MM`
+  and is omitted when cleared. Filters must be applied before pagination.
 - The backend must keep its existing invoice ordering stable for an unchanged
   collection, and must enforce existing authorization.
 
@@ -59,7 +61,8 @@ in [data-model.md](../data-model.md). A successful empty collection has an
 empty `data` array, `meta.total: 0`, and `meta.last_page: 1`. An out-of-range
 page must still return reliable pagination metadata so the client can recover.
 
-Invoice creation and updates send `billing_month` as `YYYY-MM`.
+Invoice creation and updates send `billing_month` as `YYYY-MM`. Backend support
+for filtering the listing by that parameter has not yet been verified.
 
 Do not reinterpret an unpaginated array or missing metadata as an empty page.
 Transport, authorization, malformed response, and server failures surface as

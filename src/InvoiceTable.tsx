@@ -46,13 +46,25 @@ function tenantId(value: unknown): number | null {
 export function InvoiceFilterBox({
   filters,
   handleStatusChange,
+  handleBillingMonthChange,
 }: {
   filters: InvoiceFilters;
   handleStatusChange: (value: string) => void;
+  handleBillingMonthChange: (value: string) => void;
 }) {
   return (
     <div className="flex flex-col items-end sm:flex-row sm:justify-end gap-4 mb-6">
+      <label className="flex flex-col gap-1 text-sm">
+        Billing month
+        <input
+          type="month"
+          value={filters.billing_month ?? ""}
+          onChange={(e) => handleBillingMonthChange(e.target.value)}
+          className="rounded-md border px-3 py-2 text-sm"
+        />
+      </label>
       <select
+        aria-label="Invoice status"
         value={filters.status ?? ""}
         onChange={(e) => handleStatusChange(e.target.value)}
         className="rounded-md border pl-3 pr-8 py-2 text-sm"
@@ -118,6 +130,12 @@ export default function InvoiceTable({
 }: InvoiceTableProps) {
   const navigate = useNavigate();
   const removeInvoice = useInvoicesRemove();
+  const pageTotal = invoices.data.reduce<number | null>((sum, invoice) => {
+    const invoiceTotal = amount(invoice.total);
+    if (sum === null || invoiceTotal === null) return null;
+    const next = sum + invoiceTotal;
+    return Number.isFinite(next) ? next : null;
+  }, 0);
 
   const deleteInvoice = (invoiceNumber: string) => {
     if (
@@ -150,6 +168,18 @@ export default function InvoiceTable({
           : "w-full min-w-max border-collapse bg-white text-left text-sm text-slate-600"
       }
     >
+      <caption
+        className={`${mobileCards ? "block md:table-caption " : ""}caption-top pb-3 text-left`}
+      >
+        <span className="inline-flex flex-col gap-1 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+          <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            Total for shown invoices:
+          </span>
+          <span className="text-lg font-bold text-slate-900">
+            {pageTotal === null ? "Not available" : formatCurrency(pageTotal)}
+          </span>
+        </span>
+      </caption>
       <thead
         className={`${mobileCards ? "hidden md:table-header-group " : ""}bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500`}
       >

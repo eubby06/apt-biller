@@ -67,6 +67,7 @@ export interface Invoice {
 // 3. Filter state (will be populated manually or by AI later)
 export interface InvoiceFilters {
   status?: "paid" | "unpaid" | "overdue" | null;
+  billing_month?: string | null;
   tenant_id?: number | null;
   tenant_name?: string | null;
   min_amount?: number | null;

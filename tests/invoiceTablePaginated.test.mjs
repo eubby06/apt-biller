@@ -61,3 +61,25 @@ test("uses the invoice status for row background colors", () => {
   assert.match(rows[0].props.className, /bg-green-50/);
   assert.match(rows[1].props.className, /bg-red-50/);
 });
+
+test("sums only shown invoice amounts including numeric strings and zero", () => {
+  const invoices = {
+    data: [row(1, { total: 1250.25 }), row(2, { total: "49.75" }), row(3, { total: 0 })],
+    currentPage: 1, lastPage: 2, total: 15,
+  };
+  let caption = findAll(render(invoices).page, (el) => el.type === "caption")[0];
+  assert.equal(containsText(caption, "Total for shown invoices:"), true);
+  assert.equal(containsText(caption, "PHP 1300"), true);
+  caption = findAll(render({ ...invoices, data: [row(4, { total: 5 })], currentPage: 2 }).page, (el) => el.type === "caption")[0];
+  assert.equal(containsText(caption, "PHP 5"), true);
+});
+
+test("does not present an incomplete sum as a total", () => {
+  const app = render({
+    data: [row(1, { total: 10 }), row(2, { total: null })],
+    currentPage: 1, lastPage: 1, total: 2,
+  });
+  const caption = findAll(app.page, (el) => el.type === "caption")[0];
+  assert.equal(containsText(caption, "Not available"), true);
+  assert.equal(containsText(caption, "PHP 10"), false);
+});

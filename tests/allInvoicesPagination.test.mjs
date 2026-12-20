@@ -42,3 +42,41 @@ test("replaces an invalid page while preserving other parameters", () => {
   assert.equal(app.state.search.get("other"), "keep");
   assert.equal(app.state.replacements.at(-1), true);
 });
+
+for (const tenantId of [undefined, 5]) {
+  test(`billing month filter combines with status and resets pagination (${tenantId === undefined ? "all" : "tenant"} invoices)`, () => {
+    const requests = [];
+    const app = setup((page, filters) => {
+      requests.push({ page, filters: { ...filters } });
+      return { data: {
+        data: filters.billing_month === "2026-12" ? [] : [row(page)],
+        currentPage: page, lastPage: 3, total: filters.billing_month === "2026-12" ? 0 : 21,
+      } };
+    }, "page=2&other=keep", tenantId);
+    let view = app.render();
+    findAll(view, (el) => el.type === "select")[0].props.onChange({ target: { value: "paid" } });
+    app.state.search.set("page", "2");
+    view = app.render();
+    const month = () => findAll(view, (el) => el.type === "input" && el.props.type === "month")[0];
+    month().props.onChange({ target: { value: "2026-11" } });
+    assert.equal(app.state.search.toString(), "page=1&other=keep");
+    view = app.render();
+    assert.equal(month().props.value, "2026-11");
+    assert.deepEqual(requests.at(-1), {
+      page: 1,
+      filters: { ...(tenantId === undefined ? {} : { tenant_id: 5 }), status: "paid", billing_month: "2026-11" },
+    });
+    findAll(view, (el) => el.type === "button" && el.props.children === "Next")[0].props.onClick();
+    view = app.render();
+    assert.equal(requests.at(-1).page, 2);
+    assert.equal(requests.at(-1).filters.billing_month, "2026-11");
+    month().props.onChange({ target: { value: "2026-12" } });
+    view = app.render();
+    assert.equal(containsText(view, "No invoices found."), true);
+    month().props.onChange({ target: { value: "" } });
+    view = app.render();
+    assert.equal(month().props.value, "");
+    assert.equal(requests.at(-1).filters.billing_month, null);
+    assert.equal(requests.at(-1).filters.status, "paid");
+  });
+}

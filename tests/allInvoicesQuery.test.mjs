@@ -46,6 +46,21 @@ test("requests the selected page and keeps page-specific cache keys", async () =
   assert.equal(result.lastPage, 3);
 });
 
+test("sends a billing month with other filters and omits it when cleared", async () => {
+  let params;
+  const module = hooks({ get: async (_url, config) => {
+    params = { ...config.params };
+    return { data: { data: [], current_page: 1, last_page: 1, total: 0 } };
+  } });
+  const filtered = module.useAllInvoices(1, { tenant_id: 5, status: "paid", billing_month: "2026-11" });
+  const cleared = module.useAllInvoices(1, { tenant_id: 5, status: "paid", billing_month: null });
+  assert.notEqual(JSON.stringify(filtered.queryKey), JSON.stringify(cleared.queryKey));
+  await filtered.queryFn();
+  assert.deepEqual(params, { page: 1, per_page: 10, tenant_id: 5, status: "paid", billing_month: "2026-11" });
+  await cleared.queryFn();
+  assert.deepEqual(params, { page: 1, per_page: 10, tenant_id: 5, status: "paid" });
+});
+
 test("reads nested Laravel metadata and rejects missing pagination metadata", async () => {
   let response = { data: [], meta: { current_page: 2, last_page: 3, total: 21 } };
   const module = hooks({ get: async () => ({ data: response }) });

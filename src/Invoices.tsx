@@ -28,6 +28,14 @@ export default function Invoices() {
     }));
   };
 
+  const handleBillingMonthChange = (billingMonth: string) => {
+    navigate(1);
+    setFilters((prev) => ({
+      ...prev,
+      billing_month: billingMonth || null,
+    }));
+  };
+
   if (isError) {
     return (
       <div role="alert" className="space-y-3">
@@ -75,6 +83,7 @@ export default function Invoices() {
           <InvoiceFilterBox
             filters={filters}
             handleStatusChange={handleStatusChange}
+            handleBillingMonthChange={handleBillingMonthChange}
           />
           {data.total === 0 ? (
             <p>No invoices found.</p>

@@ -7,6 +7,7 @@ export function setup(query, initialSearch = "page=1", tenantId) {
   const state = {
     search: new URLSearchParams(initialSearch), query, replacements: [],
     navigations: [], deleted: [], messages: [], confirm: true, failDelete: false,
+    filters: undefined,
   };
   const jsxRuntime = {
     jsx: (type, props) => typeof type === "function" ? type(props) : { type, props },
@@ -86,7 +87,12 @@ export function setup(query, initialSearch = "page=1", tenantId) {
     exports,
     URLSearchParams,
     require: (name) => {
-      if (name === "react") return { useState: (initial) => [initial, () => {}] };
+      if (name === "react") return { useState: (initial) => {
+        if (state.filters === undefined) state.filters = initial;
+        return [state.filters, (next) => {
+          state.filters = typeof next === "function" ? next(state.filters) : next;
+        }];
+      } };
       if (name === "react/jsx-runtime") return jsxRuntime;
       if (name === "react-router-dom") return router;
       if (name === "./useInvoices") return {

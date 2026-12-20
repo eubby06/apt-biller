@@ -83,3 +83,35 @@ test("does not present an incomplete sum as a total", () => {
   assert.equal(containsText(caption, "Not available"), true);
   assert.equal(containsText(caption, "PHP 10"), false);
 });
+
+test("sums electricity and water for the shown page separately", () => {
+  const invoices = {
+    data: [
+      row(1, { total: 1000, electricityAmount: 125.25, waterAmount: 45 }),
+      row(2, { total: 500, electricityAmount: "74.75", waterAmount: 0 }),
+    ],
+    currentPage: 1, lastPage: 2, total: 15,
+  };
+  const cards = (data) => findAll(render(data).page, (el) => el.type === "span" && el.props.className?.includes("inline-flex flex-col"));
+  let totals = cards(invoices);
+  assert.equal(containsText(totals[0], "PHP 1500"), true);
+  assert.equal(containsText(totals[1], "Electricity:"), true);
+  assert.equal(containsText(totals[1], "PHP 200"), true);
+  assert.equal(containsText(totals[2], "Water:"), true);
+  assert.equal(containsText(totals[2], "PHP 45"), true);
+
+  totals = cards({ ...invoices, data: [row(3, { total: 10, electricityAmount: 0, waterAmount: 7 })], currentPage: 2 });
+  assert.equal(containsText(totals[1], "PHP 0"), true);
+  assert.equal(containsText(totals[2], "PHP 7"), true);
+});
+
+test("unavailable utility amounts do not affect other totals", () => {
+  const app = render({
+    data: [row(1, { total: 100, electricityAmount: null, waterAmount: 12 })],
+    currentPage: 1, lastPage: 1, total: 1,
+  });
+  const cards = findAll(app.page, (el) => el.type === "span" && el.props.className?.includes("inline-flex flex-col"));
+  assert.equal(containsText(cards[0], "PHP 100"), true);
+  assert.equal(containsText(cards[1], "Not available"), true);
+  assert.equal(containsText(cards[2], "PHP 12"), true);
+});

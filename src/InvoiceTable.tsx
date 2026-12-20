@@ -28,6 +28,18 @@ function amount(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+function sumAmounts(
+  invoices: PaginatedInvoices["data"],
+  field: "total" | "electricityAmount" | "waterAmount",
+): number | null {
+  return invoices.reduce<number | null>((sum, invoice) => {
+    const value = amount(invoice[field]);
+    if (sum === null || value === null) return null;
+    const next = sum + value;
+    return Number.isFinite(next) ? next : null;
+  }, 0);
+}
+
 function date(value: unknown): string | null {
   const parsed = text(value);
   return parsed && Number.isFinite(Date.parse(parsed)) ? parsed : null;
@@ -130,12 +142,11 @@ export default function InvoiceTable({
 }: InvoiceTableProps) {
   const navigate = useNavigate();
   const removeInvoice = useInvoicesRemove();
-  const pageTotal = invoices.data.reduce<number | null>((sum, invoice) => {
-    const invoiceTotal = amount(invoice.total);
-    if (sum === null || invoiceTotal === null) return null;
-    const next = sum + invoiceTotal;
-    return Number.isFinite(next) ? next : null;
-  }, 0);
+  const totals = [
+    { label: "Total for shown invoices:", value: sumAmounts(invoices.data, "total") },
+    { label: "Electricity:", value: sumAmounts(invoices.data, "electricityAmount") },
+    { label: "Water:", value: sumAmounts(invoices.data, "waterAmount") },
+  ];
 
   const deleteInvoice = (invoiceNumber: string) => {
     if (
@@ -171,13 +182,17 @@ export default function InvoiceTable({
       <caption
         className={`${mobileCards ? "block md:table-caption " : ""}caption-top pb-3 text-left`}
       >
-        <span className="inline-flex flex-col gap-1 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
-          <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
-            Total for shown invoices:
-          </span>
-          <span className="text-lg font-bold text-slate-900">
-            {pageTotal === null ? "Not available" : formatCurrency(pageTotal)}
-          </span>
+        <span className="flex flex-wrap gap-3">
+          {totals.map(({ label, value }) => (
+            <span key={label} className="inline-flex flex-col gap-1 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+              <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                {label}
+              </span>
+              <span className="text-lg font-bold text-slate-900">
+                {value === null ? "Not available" : formatCurrency(value)}
+              </span>
+            </span>
+          ))}
         </span>
       </caption>
       <thead

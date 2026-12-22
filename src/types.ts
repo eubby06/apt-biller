@@ -8,6 +8,7 @@ export interface Tenant {
   internet_plan: string;
   has_car: boolean;
   is_invoice_created: boolean;
+  avatar_url: string | undefined;
 }
 
 export interface InvoiceFormData {

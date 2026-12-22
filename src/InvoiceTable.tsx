@@ -5,6 +5,7 @@ import { formatCurrency } from "./FormatCurrency";
 import FormatTimestamp from "./FormatTimestamp";
 import type { PaginatedInvoices, InvoiceFilters } from "./interfaces/invoice";
 import { useInvoicesRemove } from "./useInvoices";
+import { MessageSquare, Pencil, Trash2 } from "lucide-react";
 
 interface InvoiceTableProps {
   invoices: PaginatedInvoices;
@@ -136,15 +137,20 @@ function InvoiceCell({
 
 export default function InvoiceTable({
   invoices,
-  showTenantDetails = false,
   mobileCards = false,
   onDeleted,
 }: InvoiceTableProps) {
   const navigate = useNavigate();
   const removeInvoice = useInvoicesRemove();
   const totals = [
-    { label: "Total for shown invoices:", value: sumAmounts(invoices.data, "total") },
-    { label: "Electricity:", value: sumAmounts(invoices.data, "electricityAmount") },
+    {
+      label: "Total for shown invoices:",
+      value: sumAmounts(invoices.data, "total"),
+    },
+    {
+      label: "Electricity:",
+      value: sumAmounts(invoices.data, "electricityAmount"),
+    },
     { label: "Water:", value: sumAmounts(invoices.data, "waterAmount") },
   ];
 
@@ -180,21 +186,50 @@ export default function InvoiceTable({
       }
     >
       <caption
-        className={`${mobileCards ? "block md:table-caption " : ""}caption-top pb-3 text-left`}
+        className={`${mobileCards ? "block md:table-caption " : ""}caption-top pb-4 text-left`}
       >
-        <span className="flex flex-wrap gap-3">
-          {totals.map(({ label, value }) => (
-            <span key={label} className="inline-flex flex-col gap-1 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
-              <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                {label}
+        <span className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {totals.map(({ label, value }) => {
+            const lowerLabel = label.toLowerCase();
+            const isPaid =
+              lowerLabel.includes("paid") && !lowerLabel.includes("unpaid");
+            const isUnpaid =
+              lowerLabel.includes("unpaid") ||
+              lowerLabel.includes("overdue") ||
+              lowerLabel.includes("balance");
+
+            const accentBorder = isPaid
+              ? "border-l-4 border-l-emerald-500"
+              : isUnpaid
+                ? "border-l-4 border-l-rose-500"
+                : "border-l-4 border-l-indigo-500";
+
+            const valueColor =
+              value === null
+                ? "text-sm font-medium text-slate-400"
+                : isPaid
+                  ? "text-xl font-bold text-emerald-700"
+                  : isUnpaid
+                    ? "text-xl font-bold text-rose-700"
+                    : "text-xl font-bold text-slate-900";
+
+            return (
+              <span
+                key={label}
+                className={`flex flex-col justify-between gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-3.5 shadow-sm transition-shadow hover:shadow-md ${accentBorder}`}
+              >
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  {label}
+                </span>
+                <span className={`tabular-nums ${valueColor}`}>
+                  {value === null ? "Not available" : formatCurrency(value)}
+                </span>
               </span>
-              <span className="text-lg font-bold text-slate-900">
-                {value === null ? "Not available" : formatCurrency(value)}
-              </span>
-            </span>
-          ))}
+            );
+          })}
         </span>
       </caption>
+
       <thead
         className={`${mobileCards ? "hidden md:table-header-group " : ""}bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500`}
       >
@@ -202,11 +237,9 @@ export default function InvoiceTable({
           <th scope="col" className="px-6 py-3.5">
             Invoice #
           </th>
-          {showTenantDetails && (
-            <th scope="col" className="px-6 py-3.5">
-              Tenant
-            </th>
-          )}
+          <th scope="col" className="px-6 py-3.5">
+            Tenant
+          </th>
           <th scope="col" className="px-6 py-3.5">
             Billing Month
           </th>
@@ -280,16 +313,55 @@ export default function InvoiceTable({
               >
                 {invoiceNumber ?? "Not available"}
               </InvoiceCell>
-              {(showTenantDetails || mobileCards) && (
-                <InvoiceCell
-                  label="Tenant"
-                  mobileCards={mobileCards}
-                  hideOnDesktop={!showTenantDetails}
-                  emphasize
-                >
-                  {text(invoice.tenant?.name) ?? "Not available"}
-                </InvoiceCell>
-              )}
+
+              {/* Mobile View (< md) */}
+              <td
+                role="cell"
+                className="flex items-center justify-between gap-3 rounded-t-lg bg-slate-800 px-4 py-2.5 text-right text-white md:hidden"
+              >
+                <span className="text-xs font-medium uppercase text-slate-300">
+                  Name
+                </span>
+
+                <div className="flex min-w-0 items-center gap-2.5">
+                  {invoice.tenant?.avatarUrl ? (
+                    <img
+                      src={invoice.tenant?.avatarUrl}
+                      alt={invoice.tenant?.name}
+                      className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-white/20"
+                    />
+                  ) : (
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-500 text-xs font-bold uppercase text-white">
+                      {invoice.tenant?.name?.charAt(0) ?? "T"}
+                    </div>
+                  )}
+                  <span className="min-w-0 break-words text-base font-bold">
+                    {invoice.tenant?.name}
+                  </span>
+                </div>
+              </td>
+
+              {/* Desktop View (>= md) */}
+              <td
+                role="cell"
+                className="hidden whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-900 md:table-cell"
+              >
+                <div className="flex items-center gap-3">
+                  {invoice.tenant?.avatarUrl ? (
+                    <img
+                      src={invoice.tenant?.avatarUrl}
+                      alt={invoice.tenant?.name}
+                      className="h-9 w-9 shrink-0 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold uppercase text-indigo-700">
+                      {invoice.tenant?.name?.charAt(0) ?? "T"}
+                    </div>
+                  )}
+                  <span>{invoice.tenant?.name}</span>
+                </div>
+              </td>
+
               <InvoiceCell label="Billing Month" mobileCards={mobileCards}>
                 {text(invoice.billingMonth) ?? "Not available"}
               </InvoiceCell>
@@ -351,55 +423,77 @@ export default function InvoiceTable({
                 role={mobileCards ? "cell" : undefined}
                 className={
                   mobileCards
-                    ? "border-t border-slate-100 px-4 text-right md:border-0 md:px-6 md:py-4"
+                    ? "border-t border-slate-100 px-4 py-2 text-right md:border-0 md:px-6 md:py-4"
                     : "px-6 py-4 text-right"
                 }
               >
-                <button
-                  type="button"
-                  disabled={!invoicePath}
-                  title={
-                    !invoicePath
-                      ? "Invoice number or tenant is unavailable"
-                      : undefined
-                  }
-                  onClick={() => {
-                    if (invoicePath) navigate(invoicePath);
-                  }}
-                  className={`${mobileCards ? "min-h-11 px-2 md:min-h-0 md:px-0 " : ""}text-sm font-semibold text-indigo-600 hover:text-indigo-900 disabled:opacity-50`}
-                >
-                  SMS
-                </button>
-                <button
-                  type="button"
-                  disabled={!invoicePath}
-                  title={
-                    !invoicePath
-                      ? "Invoice number or tenant is unavailable"
-                      : undefined
-                  }
-                  onClick={() => {
-                    if (invoicePath) navigate(`${invoicePath}/edit`);
-                  }}
-                  className={`${mobileCards ? "min-h-11 md:min-h-0 " : ""}px-2 text-sm font-semibold text-indigo-600 hover:text-indigo-900 disabled:opacity-50`}
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  disabled={!invoiceNumber}
-                  title={
-                    !invoiceNumber ? "Invoice number is unavailable" : undefined
-                  }
-                  onClick={() => {
-                    if (invoiceNumber) deleteInvoice(invoiceNumber);
-                  }}
-                  className={`${mobileCards ? "min-h-11 md:min-h-0 " : ""}px-2 text-sm font-semibold text-indigo-600 hover:text-indigo-900 disabled:opacity-50`}
-                >
-                  Delete
-                </button>
+                <div className="flex items-center justify-end gap-1">
+                  <button
+                    type="button"
+                    disabled={!invoicePath}
+                    title={
+                      !invoicePath
+                        ? "Invoice number or tenant is unavailable"
+                        : "Send SMS Reminder"
+                    }
+                    aria-label="Send SMS Reminder"
+                    onClick={() => {
+                      if (invoicePath) navigate(invoicePath);
+                    }}
+                    className={`${
+                      mobileCards
+                        ? "min-h-11 min-w-11 md:min-h-0 md:min-w-0 "
+                        : ""
+                    }inline-flex items-center justify-center rounded-md p-2 text-indigo-600 transition-colors hover:bg-indigo-50 hover:text-indigo-900 disabled:pointer-events-none disabled:opacity-50`}
+                  >
+                    <MessageSquare className="h-4 w-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={!invoicePath}
+                    title={
+                      !invoicePath
+                        ? "Invoice number or tenant is unavailable"
+                        : "Edit Invoice"
+                    }
+                    aria-label="Edit Invoice"
+                    onClick={() => {
+                      if (invoicePath) navigate(`${invoicePath}/edit`);
+                    }}
+                    className={`${
+                      mobileCards
+                        ? "min-h-11 min-w-11 md:min-h-0 md:min-w-0 "
+                        : ""
+                    }inline-flex items-center justify-center rounded-md p-2 text-indigo-600 transition-colors hover:bg-indigo-50 hover:text-indigo-900 disabled:pointer-events-none disabled:opacity-50`}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={!invoiceNumber}
+                    title={
+                      !invoiceNumber
+                        ? "Invoice number is unavailable"
+                        : "Delete Invoice"
+                    }
+                    aria-label="Delete Invoice"
+                    onClick={() => {
+                      if (invoiceNumber) deleteInvoice(invoiceNumber);
+                    }}
+                    className={`${
+                      mobileCards
+                        ? "min-h-11 min-w-11 md:min-h-0 md:min-w-0 "
+                        : ""
+                    }inline-flex items-center justify-center rounded-md p-2 text-red-600 transition-colors hover:bg-red-50 hover:text-red-900 disabled:pointer-events-none disabled:opacity-50`}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+
                 {!invoicePath && (
-                  <p className="text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-500">
                     Invoice number or tenant is unavailable.
                   </p>
                 )}

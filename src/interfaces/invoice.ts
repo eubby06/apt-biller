@@ -27,6 +27,7 @@ export interface InvoiceDTO {
     internet_plan: string;
     has_car: boolean;
     move_in_date: string;
+    avatar_url: string;
   };
 }
 
@@ -61,6 +62,7 @@ export interface Invoice {
     internetPlan: string;
     hasCar: boolean;
     moveInDate: string;
+    avatarUrl: string;
   };
 }
 
@@ -114,6 +116,7 @@ export function mapInvoiceDtoToModel(dto: InvoiceDTO): Invoice {
           internetPlan: dto.tenant.internet_plan,
           hasCar: dto.tenant.has_car,
           moveInDate: dto.tenant.move_in_date,
+          avatarUrl: dto.tenant.avatar_url,
         }
       : undefined,
     formattedAmount: new Intl.NumberFormat("en-PH", {

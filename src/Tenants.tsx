@@ -6,6 +6,7 @@ import type { Tenant } from "./types";
 import { isAlmostDue, getDueDate } from "./dueDate";
 import { toast } from "sonner";
 import { filterTenants, type TenantDueDateStatus } from "./tenantFilters";
+import { FileText, Pencil, Trash2 } from "lucide-react";
 
 const INPUT_CLASSES =
   "block w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm";
@@ -133,9 +134,6 @@ const App: React.FC = () => {
             <thead className="hidden md:table-header-group bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <tr>
                 <th scope="col" className="px-6 py-3.5">
-                  ID
-                </th>
-                <th scope="col" className="px-6 py-3.5">
                   Name
                 </th>
                 <th scope="col" className="px-6 py-3.5">
@@ -147,7 +145,10 @@ const App: React.FC = () => {
                 <th scope="col" className="px-6 py-3.5">
                   Status
                 </th>
-                <th scope="col" className="px-6 py-3.5 text-right">
+                <th
+                  scope="col"
+                  className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500"
+                >
                   Actions
                 </th>
               </tr>
@@ -193,32 +194,54 @@ const App: React.FC = () => {
                         " block rounded-xl border border-slate-200 shadow-sm md:table-row md:rounded-none md:border-0 md:shadow-none md:hover:bg-slate-50/70"
                       }
                     >
+                      {/* Mobile View (< md) */}
                       <td
                         role="cell"
-                        className="flex items-start justify-between gap-3 rounded-t-lg bg-slate-800 px-4 py-2 text-right text-white md:hidden"
+                        className="flex items-center justify-between gap-3 rounded-t-lg bg-slate-800 px-4 py-2.5 text-right text-white md:hidden"
                       >
-                        <span className="text-xs font-medium uppercase">
+                        <span className="text-xs font-medium uppercase text-slate-300">
                           Name
                         </span>
-                        <span className="min-w-0 break-words text-base font-bold">
-                          {tenant.name}
-                        </span>
+
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          {tenant.avatar_url ? (
+                            <img
+                              src={tenant.avatar_url}
+                              alt={tenant.name}
+                              className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-white/20"
+                            />
+                          ) : (
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-500 text-xs font-bold uppercase text-white">
+                              {tenant.name?.charAt(0) ?? "T"}
+                            </div>
+                          )}
+                          <span className="min-w-0 break-words text-base font-bold">
+                            {tenant.name}
+                          </span>
+                        </div>
                       </td>
+
+                      {/* Desktop View (>= md) */}
                       <td
                         role="cell"
-                        className="flex justify-between gap-3 px-4 py-0.5 font-semibold text-slate-900 md:table-cell md:px-6 md:py-4"
+                        className="hidden whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-900 md:table-cell"
                       >
-                        <span className="text-xs font-medium uppercase text-slate-500 md:hidden">
-                          ID
-                        </span>
-                        {tenant.id}
+                        <div className="flex items-center gap-3">
+                          {tenant.avatar_url ? (
+                            <img
+                              src={tenant.avatar_url}
+                              alt={tenant.name}
+                              className="h-9 w-9 shrink-0 rounded-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold uppercase text-indigo-700">
+                              {tenant.name?.charAt(0) ?? "T"}
+                            </div>
+                          )}
+                          <span>{tenant.name}</span>
+                        </div>
                       </td>
-                      <td
-                        role="cell"
-                        className="hidden px-6 py-4 font-semibold text-slate-900 md:table-cell"
-                      >
-                        {tenant.name}
-                      </td>
+
                       <td
                         role="cell"
                         className="flex justify-between gap-3 px-4 py-0.5 font-semibold text-slate-900 md:table-cell md:px-6 md:py-4"
@@ -256,39 +279,47 @@ const App: React.FC = () => {
                           </p>
                         )}
                       </td>
-                      <td
-                        role="cell"
-                        className="border-t border-slate-100 px-4 text-right md:border-0 md:px-6 md:py-4"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (tenant.id !== undefined) {
-                              showInvoices(tenant.id);
-                            }
-                          }}
-                          className="min-h-11 px-2 text-sm font-semibold text-indigo-600 hover:text-indigo-900 transition-colors md:min-h-0"
-                        >
-                          Invoices
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            navigation(`/tenants/${tenant.id}/edit`);
-                          }}
-                          className="min-h-11 px-2 text-sm font-semibold text-indigo-600 hover:text-indigo-900 transition-colors md:min-h-0"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            deleteTenant(Number(tenant.id));
-                          }}
-                          className="min-h-11 px-2 text-sm font-semibold text-indigo-600 hover:text-indigo-900 transition-colors md:min-h-0"
-                        >
-                          Delete
-                        </button>
+
+                      <td className="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (tenant.id !== undefined) {
+                                showInvoices(tenant.id);
+                              }
+                            }}
+                            title="View Invoices"
+                            aria-label="View Invoices"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-2 text-indigo-600 hover:bg-indigo-50 hover:text-indigo-900 transition-colors md:min-h-0 md:min-w-0"
+                          >
+                            <FileText className="h-4 w-4" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigation(`/tenants/${tenant.id}/edit`);
+                            }}
+                            title="Edit Tenant"
+                            aria-label="Edit Tenant"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-2 text-indigo-600 hover:bg-indigo-50 hover:text-indigo-900 transition-colors md:min-h-0 md:min-w-0"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              deleteTenant(Number(tenant.id));
+                            }}
+                            title="Delete Tenant"
+                            aria-label="Delete Tenant"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-2 text-red-600 hover:bg-red-50 hover:text-red-900 transition-colors md:min-h-0 md:min-w-0"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );

@@ -7,6 +7,7 @@ import { isAlmostDue, getDueDate } from "./dueDate";
 import { toast } from "sonner";
 import { filterTenants, type TenantDueDateStatus } from "./tenantFilters";
 import { FileText, Pencil, Trash2 } from "lucide-react";
+import { TenantAvatar } from "./TenantAvatar";
 
 const INPUT_CLASSES =
   "block w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm";
@@ -204,17 +205,7 @@ const App: React.FC = () => {
                         </span>
 
                         <div className="flex min-w-0 items-center gap-2.5">
-                          {tenant.avatar_url ? (
-                            <img
-                              src={tenant.avatar_url}
-                              alt={tenant.name}
-                              className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-white/20"
-                            />
-                          ) : (
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-500 text-xs font-bold uppercase text-white">
-                              {tenant.name?.charAt(0) ?? "T"}
-                            </div>
-                          )}
+                          <TenantAvatar {...tenant} />
                           <span className="min-w-0 break-words text-base font-bold">
                             {tenant.name}
                           </span>
@@ -227,17 +218,7 @@ const App: React.FC = () => {
                         className="hidden whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-900 md:table-cell"
                       >
                         <div className="flex items-center gap-3">
-                          {tenant.avatar_url ? (
-                            <img
-                              src={tenant.avatar_url}
-                              alt={tenant.name}
-                              className="h-9 w-9 shrink-0 rounded-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold uppercase text-indigo-700">
-                              {tenant.name?.charAt(0) ?? "T"}
-                            </div>
-                          )}
+                          <TenantAvatar {...tenant} />
                           <span>{tenant.name}</span>
                         </div>
                       </td>
@@ -272,11 +253,9 @@ const App: React.FC = () => {
                           Status
                         </span>
                         {tenant.is_invoice_created ? (
-                          <p className="text-green-500">Invoice Created</p>
+                          <p className="text-green-500">Billed</p>
                         ) : (
-                          <p className="text-red-500">
-                            Require Invoice Creation
-                          </p>
+                          <p className="text-red-500">Unbilled</p>
                         )}
                       </td>
 

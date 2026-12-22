@@ -144,14 +144,17 @@ export default function InvoiceTable({
   const removeInvoice = useInvoicesRemove();
   const totals = [
     {
-      label: "Total for shown invoices:",
+      label: "Total Amount:",
       value: sumAmounts(invoices.data, "total"),
     },
     {
-      label: "Electricity:",
+      label: "Total Electricity Amount:",
       value: sumAmounts(invoices.data, "electricityAmount"),
     },
-    { label: "Water:", value: sumAmounts(invoices.data, "waterAmount") },
+    {
+      label: "Total Water Amount",
+      value: sumAmounts(invoices.data, "waterAmount"),
+    },
   ];
 
   const deleteInvoice = (invoiceNumber: string) => {
@@ -244,7 +247,7 @@ export default function InvoiceTable({
             Billing Month
           </th>
           <th scope="col" className="px-6 py-3.5">
-            Total Amount
+            Amount
           </th>
           <th scope="col" className="px-6 py-3.5">
             Prev Date

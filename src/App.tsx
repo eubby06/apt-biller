@@ -1,6 +1,8 @@
 import React from "react";
 import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
 import Layout from "./Layout";
+import ApartmentList from "./apartments/pages/ApartmentList";
+import Users from "./Users";
 import Tenants from "./Tenants";
 import TenantsCreate from "./TenantsCreate";
 import TenantsEdit from "./TenantsEdit";
@@ -74,6 +76,14 @@ const router = createBrowserRouter([
           {
             path: "tenants/:tenantId/invoices/:invoiceNumber/edit",
             element: <InvoicesId />,
+          },
+          {
+            path: "apartments",
+            element: <ApartmentList />,
+          },
+          {
+            path: "users",
+            element: <Users />,
           },
         ],
       },

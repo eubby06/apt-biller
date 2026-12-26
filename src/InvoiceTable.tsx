@@ -3,12 +3,13 @@ import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { formatCurrency } from "./FormatCurrency";
 import FormatTimestamp from "./FormatTimestamp";
-import type { PaginatedInvoices, InvoiceFilters } from "./interfaces/invoice";
+import type { Invoice, InvoiceFilters } from "./interfaces/invoice";
+import type { PaginatedResponses } from "./interfaces/global";
 import { useInvoicesRemove } from "./useInvoices";
 import { MessageSquare, Pencil, Trash2 } from "lucide-react";
 
 interface InvoiceTableProps {
-  invoices: PaginatedInvoices;
+  invoices: PaginatedResponses<Invoice>;
   showTenantDetails?: boolean;
   mobileCards?: boolean;
   onDeleted?: () => void;
@@ -30,7 +31,7 @@ function amount(value: unknown): number | null {
 }
 
 function sumAmounts(
-  invoices: PaginatedInvoices["data"],
+  invoices: PaginatedResponses<Invoice>["data"],
   field: "total" | "electricityAmount" | "waterAmount",
 ): number | null {
   return invoices.reduce<number | null>((sum, invoice) => {
